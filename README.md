@@ -15,6 +15,7 @@ A volunteer-built redesign of fotcpl.org. Plain HTML, CSS and a little JavaScrip
 | `analytics.js` | Google Analytics 4, switched off until launch day (see the launch checklist). Nothing loads from Google while its Measurement ID is empty |
 | `sponsors.js` | The list of Business Friends. The home, About and Join pages all show their logos from this one list |
 | `site-notes.js`, `portal/` | The Client Portal (Site Notes), Jeremy's way for the Friends to send change requests and photos: the private page at `/portal/` (log in, a box for each thing to send, Edit mode, where you tap any part of the website and type what you'd like changed, and Your requests, which shows where each request stands and lets them answer a question from Stray Wolf). Visitors never see any of it, and the website itself never changes. Holding the moon or the "Powered by Stray Wolf" wolf in the footer for 2 seconds opens it (`notes/` just forwards there, the first address it had) |
+| `version.json` | The site's version and its latest changes, newest first. The Stray Wolf admin reads it from the live site. Add a line with every change; it is public, so keep the notes to what a visitor could see |
 | `images/` | Logo, smiling book drawing, tab and home-screen icons, and the share image |
 | `images/photo-originals/` | The full-size photos (the gallery viewer shows these) |
 | `images/photos/` | Smaller copies of each photo, 400, 800 and 1200 pixels wide, so phones download only what they need |

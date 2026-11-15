@@ -1,0 +1,6 @@
+{
+  "version": "V1",
+  "changes": [
+    { "version": "V1", "date": "2026-11-15", "note": "Client Portal: a Your requests list shows where each request stands. Version log starts here." }
+  ]
+}
