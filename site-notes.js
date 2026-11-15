@@ -31,6 +31,10 @@
  *                   selector works, several too (".swt-badge, .moon-door"); inside
  *                   it, an element marked data-door-center is where the light starts.
  *                   data-door="none" turns it off.
+ *   data-door-logo  the site's own logo as one more door (".hdr-logo, .ftr-logo"). The same
+ *                   hold opens the client's page and a normal tap still goes home. A logo is
+ *                   big, so the press must be on it (no near miss), and a swipe that starts
+ *                   on it still scrolls the page.
  *   data-name       the business name ("Welcome, TVIS Construction")
  *   data-logo       their logo picture, shown big on the login box
  *   data-caption-example  a photo caption that fits this client ("the new shed pad"), shown as
@@ -75,6 +79,8 @@
   var MODE = IS_HUB ? "hub" : "edit";   // hub = their own page; edit = Edit mode on the site
   var LOGIN_URL = S.getAttribute("data-login-url") || "/portal/";
   var DOOR = S.getAttribute("data-door") || ".swt-badge";   // the hidden way in: hold this for a little over a second
+  var DOOR_LOGO = DOOR !== "none" && S.getAttribute("data-door-logo") || "";   // the site's own logo: one more door
+  if (DOOR_LOGO) DOOR += ", " + DOOR_LOGO;
   var NAME = S.getAttribute("data-name") || "";   // the business name, for "Welcome, ..." on the login box
   var LOGO = S.getAttribute("data-logo") || "";   // their logo, shown on the login box
   var CAPTION_EXAMPLE = S.getAttribute("data-caption-example") || "";   // "the new shed pad": the example caption under a note's first photo
@@ -1842,15 +1848,18 @@
 
   // The hidden door: press and hold the Stray Wolf badge (or data-door) for 1.2 seconds.
   // A press just beside it counts, and the pointer may drift a little while holding.
+  // The site's own logo (data-door-logo) opens the same way, pressed on the logo itself.
   // A soft moonlight grows from it (the wolf's eyes glow orange too), then the light
   // washes over the whole screen and the client's page comes up out of it. Let go
   // early and the light fades away; a normal tap still follows the badge's link.
   var WASH = "#FFFDF8", WASH_KEY = "swn-moonlight";
   function door() {
     if (!DOOR || DOOR === "none" || IS_HUB) return;
-    // so a long press on a phone doesn't open the link menu, select text or scroll instead
     var doors = function () { return Array.prototype.slice.call(document.querySelectorAll(DOOR)); };
-    var prep = function () { doors().forEach(function (el) { el.style.webkitTouchCallout = "none"; el.style.webkitUserSelect = "none"; el.style.userSelect = "none"; el.style.touchAction = "none"; }); };
+    var isLogo = function (el) { return !!DOOR_LOGO && el.matches(DOOR_LOGO); };
+    // so a long press on a phone doesn't open the link menu or select text; a small door doesn't scroll
+    // under the finger either, but a logo still does, because that is where a thumb starts a swipe
+    var prep = function () { doors().forEach(function (el) { el.style.webkitTouchCallout = "none"; el.style.webkitUserSelect = "none"; el.style.userSelect = "none"; if (!isLogo(el)) el.style.touchAction = "none"; }); };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", prep); else prep();
     var HOLD = 1200;   // how long to hold, in ms
     var REACH = 24;    // a press this many px outside the door still counts
@@ -1874,7 +1883,7 @@
       var best = null, least = REACH;
       doors().forEach(function (el) {
         var r = el.getBoundingClientRect();
-        if (!r.width) return;
+        if (!r.width || isLogo(el)) return;   // a logo is big enough: only a press on it counts
         var off = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom));
         if (off <= least) { least = off; best = el; }
       });
@@ -1884,7 +1893,8 @@
       if (e.button > 0) return;
       reset(); opened = false; startX = e.clientX; startY = e.clientY;
       var at = el.querySelector("[data-door-center]") || (el.matches(".swt-badge") && el.querySelector("svg g")) || el, r = at.getBoundingClientRect();
-      var cx = r.left + r.width / 2, cy = r.top + r.height / 2, size = Math.max(110, Math.max(r.width, r.height) * 3.4);
+      var span = isLogo(el) ? Math.min(r.width, r.height) : Math.max(r.width, r.height);   // a wide logo glows as big as it is tall
+      var cx = r.left + r.width / 2, cy = r.top + r.height / 2, size = Math.max(110, span * 3.4);
       eyes = Array.prototype.slice.call(el.querySelectorAll(".swt-e"));
       eyes.forEach(function (x) { x.style.transition = "fill 1.6s ease, filter 1.6s ease"; });
       // the moonlight: a soft round glow centred on the door that slowly brightens and swells
