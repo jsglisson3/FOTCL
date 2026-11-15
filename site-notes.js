@@ -50,10 +50,15 @@
  *   data-booking-url  on the Let's talk box: a booking page (like a Google Calendar
  *                   appointment schedule). Set = tapping it opens that page; empty = a note.
  *   data-alert-key  optional Web3Forms key: emails a heads-up when notes arrive
+ * Your requests (their own page only): <section data-requests hidden> holding <ul data-requests-list>
+ *   and <button data-requests-all hidden>. After login it lists what they've asked for and where each
+ *   one stands: Received, Working on it, Stray Wolf has a question, Done, Not doing this one. It is the
+ *   same status Stray Wolf picks in the admin (POST /api/my-requests). A question gets an Answer button
+ *   (POST /api/my-request/answer {batch, n, text}). Nothing sent yet = the card stays hidden.
  * The Photos page (their own page only): a box with data-photos-page opens a full page instead of
  *   a small note (also at <portal>#photos). Adding photos (drag and drop, a few words each), then
- *   "Photos you sent", each marked "On your site" or "Not on your site yet" (Stray Wolf ticks
- *   "On the site" in the admin; POST /api/my-photos and /api/my-photo {key}), then
+ *   "Photos you sent", each marked Received, Approved, On your site or Not used (Stray Wolf picks
+ *   that in the admin; POST /api/my-photos and /api/my-photo {key}), then
  *   "On your site now" from <template data-site-photos> on their page:
  *     <img src="small.jpg" data-big="big.jpg" alt="what it shows" data-on="Homepage|About page">
  *   data-more="Your project pages have more photos." data-more-url="/projects" on the template adds a link.
@@ -422,10 +427,10 @@
     ".pg-ph .dt{font-size:13.5px;color:var(--muted);line-height:1.3}",
     ".tag{white-space:nowrap;justify-self:start;display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:600;line-height:1.1;padding:6px 10px 6px 9px;border-radius:999px}",
     ".tag .ic{width:15px;height:15px;stroke-width:3}",
-    ".tag.on{background:#e3efe6;color:#22603a}.tag.off{background:#f0ebe4;color:#5f5a53;padding-left:10px}",
+    ".tag.on{background:#e3efe6;color:#22603a}.tag.off{background:#f0ebe4;color:#5f5a53;padding-left:10px}.tag.yes{background:#fbeee6;color:#9a4315;padding-left:10px}",
     ".pg-none{margin:0;padding:18px;border:2px dashed var(--line);border-radius:14px;color:var(--muted);text-align:center;font-size:15.5px}",
     ".pg-more{margin:0;font-size:15.5px;color:var(--muted)}.pg-more a{color:var(--accent);font-weight:600}",
-    "@media (max-width:719px){.pg-grid{grid-template-columns:1fr 1fr;gap:14px 10px}.pg-sec{padding:16px;border-radius:16px}.pg-top h1{font-size:21px}.pg-back{min-height:44px;padding:0 14px 0 10px}.pg-in{padding-top:14px;gap:14px}.pg-act .b{width:100%}.tag{font-size:12.5px;padding:5px 8px}.tag.off{padding-left:8px}.card.photo .hd h2{font-size:17px}}",
+    "@media (max-width:719px){.pg-grid{grid-template-columns:1fr 1fr;gap:14px 10px}.pg-sec{padding:16px;border-radius:16px}.pg-top h1{font-size:21px}.pg-back{min-height:44px;padding:0 14px 0 10px}.pg-in{padding-top:14px;gap:14px}.pg-act .b{width:100%}.tag{font-size:12.5px;padding:5px 8px}.tag.off,.tag.yes{padding-left:8px}.card.photo .hd h2{font-size:17px}}",
     ".card.help .hd{padding:26px 26px 6px}.card.help .hd h2{font-size:23px}.card.help .hd p{font-size:16px;margin-top:5px}",
     ".card.help .bd{padding:14px 26px 22px;gap:12px}.card.help .ft{padding:16px 26px calc(20px + env(safe-area-inset-bottom,0px))}.card.help .ft .b{min-height:56px;font-size:18px}",
     "@media (max-width:719px){.card.help .hd{padding:22px 20px 4px}.card.help .bd{padding:12px 20px 18px}.card.help .ft{padding:14px 20px calc(16px + env(safe-area-inset-bottom,0px))}}",
@@ -1222,6 +1227,7 @@
     var done = function () {
       if (MODE !== "hub") { closePanels(); render(); return; }
       var back = reviewFrom === "photos"; reviewFrom = null; newList(true);
+      loadRequests();                               // what they just sent joins "Your requests"
       if (back) openPhotos();                       // back to the Photos page, where the new ones now show as sent
     };
     var doneBtn = h("button", { class: "b main wide", type: "button", text: "Done", onclick: done });
@@ -1335,8 +1341,8 @@
 
   /* ----- the Photos page ----- */
   // Opened by the Photos box (data-photos-page) or <portal>#photos. Three parts: add new photos
-  // (one note, sent like any other), every photo they've sent with "On your site" / "Not on your
-  // site yet", and the photos on their site now. Back (or the browser's Back) returns to the portal;
+  // (one note, sent like any other), every photo they've sent with its status: "On your
+  // site" / "Approved" / "Received" / "Not used", and the photos on their site now. Back (or the browser's Back) returns to the portal;
   // photos they added stay saved on this device until they send them.
   var reviewFrom = null;
   function photosBox() { return MODE === "hub" ? document.querySelector("[data-photos-page]") : null; }
@@ -1451,6 +1457,9 @@
   }
 
   // Their sent photos come from the notes service, newest first, with "used" set by Stray Wolf.
+  // A photo's status, in the client's words. Stray Wolf picks it in the admin; nothing goes on the site by itself.
+  var PIC_WORDS = { received: "Received", approved: "Approved", "on-site": "On your site", "not-used": "Not used" };
+  function picStatus(p) { return PIC_WORDS[p.status] ? p.status : p.used ? "on-site" : "received"; }   // an older service only says used or not
   var sentUrls = {}, imgQ = [], imgBusy = 0;
   function loadSent(grid, sum, none) {
     var got = DEMO ? new Promise(function (r) { setTimeout(function () { r(demoSent()); }, 350); }) : api("/api/my-photos", { token: getToken() });
@@ -1463,12 +1472,12 @@
         return;
       }
       if (!list.length) { sum.textContent = ""; none.hidden = false; none.textContent = "Nothing yet. Photos you send show up here."; return; }
-      var on = list.filter(function (p) { return p.used; }).length;
+      var on = list.filter(function (p) { return picStatus(p) === "on-site"; }).length;
       sum.textContent = plural(list.length, "photo") + ". " + (on ? on + " on your site." : "None on your site yet.");
-      var items = list.map(function (p) { return { key: p.key, src: "", title: p.caption || "A photo you sent", cap: (p.at ? "Sent " + dayWord(p.at) + " · " : "") + (p.used ? "On your site" : "Not on your site yet") }; });
+      var items = list.map(function (p) { return { key: p.key, src: "", title: p.caption || "A photo you sent", cap: (p.at ? "Sent " + dayWord(p.at) + " · " : "") + PIC_WORDS[picStatus(p)] + (p.why ? ": " + p.why : "") }; });
       grid.hidden = false; grid.textContent = "";
       list.forEach(function (p, k) {
-        var img = h("img", { alt: "", decoding: "async" }), im = h("span", { class: "im" }, [img]);
+        var img = h("img", { alt: "", decoding: "async" }), im = h("span", { class: "im" }, [img]), s = picStatus(p);
         grid.appendChild(h("button", { class: "pg-ph", type: "button", "aria-label": (p.caption || "Photo " + (k + 1)) + ". " + items[k].cap + ". See it bigger.", onclick: function () {
           sentImg(items[k].key).then(function (u) {
             items[k].src = u;
@@ -1477,8 +1486,9 @@
           });
         } }, [
           im,
-          p.used ? h("span", { class: "tag on" }, [icon("check"), h("span", { text: "On your site" })]) : h("span", { class: "tag off", text: "Not on your site yet" }),
+          s === "on-site" ? h("span", { class: "tag on" }, [icon("check"), h("span", { text: PIC_WORDS[s] })]) : h("span", { class: "tag " + (s === "approved" ? "yes" : "off"), text: PIC_WORDS[s] }),
           p.caption ? h("span", { class: "cp", text: p.caption }) : null,
+          p.why ? h("span", { class: "dt", text: p.why }) : null,
           p.at ? h("span", { class: "dt", text: "Sent " + dayWord(p.at) }) : null]));
         imgQ.push([p.key, img, im, items[k]]);
       });
@@ -1513,11 +1523,11 @@
   function demoSent() {
     var day = 864e5, now = Date.now();
     return { ok: true, photos: [
-      { key: "demo1", at: now - day, caption: "The new sign out front", used: false },
-      { key: "demo2", at: now - 3 * day, caption: "", used: false },
-      { key: "demo3", at: now - 9 * day, caption: "Our crew this spring", used: true },
-      { key: "demo4", at: now - 9 * day, caption: "Before and after", used: true },
-      { key: "demo5", at: now - 20 * day, caption: "", used: false } ] };
+      { key: "demo1", at: now - day, caption: "The new sign out front", status: "received" },
+      { key: "demo2", at: now - 3 * day, caption: "", status: "approved" },
+      { key: "demo3", at: now - 9 * day, caption: "Our crew this spring", status: "on-site" },
+      { key: "demo4", at: now - 9 * day, caption: "Before and after", status: "on-site" },
+      { key: "demo5", at: now - 20 * day, caption: "", status: "not-used", why: "Too blurry to use" } ] };
   }
   function demoPic(key) {
     var c = document.createElement("canvas"); c.width = 640; c.height = 480;
@@ -1589,6 +1599,93 @@
       if (d.sample) { var note = box.querySelector(".stats-f"); if (note && !note.querySelector(".sample")) note.appendChild(h("span", { class: "sample", text: "Sample" })); }
       box.hidden = false;
     });
+  }
+
+  // "Your requests" on their page ([data-requests]): what they've asked for and where each one stands.
+  // The status is the one Stray Wolf picks in the admin, in the client's words. Only Stray Wolf changes
+  // it, with one exception: answering a question hands the request back ("Working on it").
+  // With nothing sent yet (or an older service) the card stays hidden.
+  var REQ_WORDS = { "new": "Received", working: "Working on it", question: TO + " has a question", done: "Done", declined: "Not doing this one" };
+  var REQ_SHOWN = 3;
+  var reqs = [], reqAll = false, reqOpen = null, reqDraft = "";   // their requests; whether all are listed; the one being answered, and the answer so far
+  function loadRequests() {
+    if (!document.querySelector("[data-requests-list]")) return;
+    var got = DEMO ? Promise.resolve(demoRequests()) : api("/api/my-requests", { token: getToken() });
+    got.then(function (d) { if (d && d.ok && Array.isArray(d.requests)) { reqs = d.requests; drawRequests(); } });
+  }
+  function reqClosed(r) { return r.status === "done" || r.status === "declined"; }
+  // "Home page", "About page", or the portal box it came from ("Contact info")
+  function reqWhere(r) { return /portal/i.test(r.title || "") ? r.on || "Your portal" : !r.title || r.title === "Home" ? "Home page" : /\bpage$/i.test(r.title) ? r.title : r.title + " page"; }
+  function drawRequests() {
+    var box = document.querySelector("[data-requests]"), list = box && box.querySelector("[data-requests-list]"); if (!list) return;
+    if (!reqs.length) { box.hidden = true; return; }
+    // questions first (they are waiting on the client), then open ones, then finished ones; newest first in each
+    var rank = function (r) { return r.status === "question" ? 0 : reqClosed(r) ? 2 : 1; }, when = function (r) { return String((reqClosed(r) && r.statusAt) || r.at || ""); };
+    var sorted = reqs.slice().sort(function (a, b) { return rank(a) - rank(b) || (when(a) < when(b) ? 1 : when(a) > when(b) ? -1 : 0); });
+    var few = Math.max(REQ_SHOWN, sorted.filter(function (r) { return r.status === "question"; }).length);
+    var more = box.querySelector("[data-requests-all]");
+    if (more) {
+      more.hidden = sorted.length <= few; more.textContent = reqAll ? "Show fewer" : "See all " + sorted.length;
+      more.onclick = function () { reqAll = !reqAll; drawRequests(); };
+    }
+    list.textContent = "";
+    (reqAll ? sorted : sorted.slice(0, few)).forEach(function (r) {
+      var last = r.msgs && r.msgs.length ? r.msgs[r.msgs.length - 1] : null;
+      var words = (REQ_WORDS[r.status] || REQ_WORDS["new"]) + (r.status === "done" && r.statusAt ? " " + dayWord(r.statusAt) : "");
+      var row = h("li", { class: "rq-row" }, [
+        h("b", { text: short(r.text, 110) || (r.photos ? plural(r.photos, "photo") : "A note") }),
+        h("span", { class: "rq-tag " + (REQ_WORDS[r.status] ? r.status : "new"), text: words }),
+        h("span", { class: "rq-m", text: reqWhere(r) + (r.photos && r.text ? " · " + plural(r.photos, "photo") : "") + (r.at ? " · Sent " + dayWord(r.at) : "") })]);
+      if (last) row.appendChild(r.status === "question" && last.by === "sw" ? questionBox(r, last)
+        : h("p", { class: "rq-said" }, [h("b", { text: last.by === "sw" ? TO + ": " : "You answered: " }), last.text]));
+      list.appendChild(row);
+    });
+    box.hidden = false;
+  }
+  // Stray Wolf's question, with Answer. Answering opens a small box right there.
+  function questionBox(r, q) {
+    var key = r.batch + ":" + r.n, box = h("div", { class: "rq-q" }, [h("p", {}, [h("b", { text: TO + " asked: " }), q.text])]);
+    if (reqOpen !== key) {
+      box.appendChild(h("button", { class: "rq-go", type: "button", text: "Answer", onclick: function () {
+        reqOpen = key; reqDraft = ""; drawRequests();
+        var f = document.querySelector("[data-requests-list] textarea"); if (f) f.focus();
+      } }));
+      return box;
+    }
+    var field = h("textarea", { rows: "2", maxlength: "600", "aria-label": "Your answer", placeholder: "Type your answer", oninput: function () { reqDraft = field.value; } });
+    field.value = reqDraft;
+    var err = h("p", { class: "rq-err", role: "alert", hidden: true });
+    var send = h("button", { class: "rq-go", type: "button", text: "Send answer", onclick: function () {
+      var text = field.value.trim(); if (!text) { field.focus(); return; }
+      send.disabled = true; err.hidden = true;
+      (DEMO ? Promise.resolve({ ok: true }) : api("/api/my-request/answer", { token: getToken(), body: { batch: r.batch, n: r.n, text: text } })).then(function (d) {
+        if (!d.ok) {
+          send.disabled = false; err.hidden = false;
+          err.textContent = d.status === 401 ? "Your login timed out. Log in again to answer." : d.status === 0 ? d.error : "That didn't send. Try again in a minute.";
+          return;
+        }
+        // show it right away; the next load brings the saved copy
+        reqOpen = null; reqDraft = ""; r.status = "working"; r.msgs = (r.msgs || []).concat([{ by: "client", text: text, at: new Date().toISOString() }]);
+        drawRequests(); toast("Sent. " + TO + " has your answer.");
+        if (!DEMO) loadRequests();
+      });
+    } });
+    box.classList.add("open");
+    box.append(field, err, send, h("button", { class: "rq-no", type: "button", text: "Cancel", onclick: function () { reqOpen = null; reqDraft = ""; drawRequests(); } }));
+    return box;
+  }
+  // Demo only: a few made-up requests, one of them waiting on an answer.
+  function demoRequests() {
+    var now = Date.now(), ago = function (days) { return new Date(now - days * 864e5).toISOString(); };
+    return { ok: true, requests: [
+      { batch: "demo3", n: 1, at: ago(1), title: "Events", on: "", text: "Add the dates for the spring sale", photos: 0, status: "working", statusAt: ago(1), msgs: [] },
+      { batch: "demo2", n: 1, at: ago(3), title: "Home", on: "", text: "Swap the photo at the top for the new group picture", photos: 0, status: "question", statusAt: ago(2),
+        msgs: [{ by: "sw", text: "Which group photo, the one outside or the one at the desk?", at: ago(2) }] },
+      { batch: "demo2", n: 2, at: ago(3), title: "Client Portal", on: "Photos", text: "", photos: 3, status: "new", statusAt: ago(3), msgs: [] },
+      { batch: "demo1", n: 1, at: ago(6), title: "Client Portal", on: "Contact info", text: "New email address for the office", photos: 0, status: "done", statusAt: ago(5),
+        msgs: [{ by: "sw", text: "Updated. It shows on your Contact page now.", at: ago(5) }] },
+      { batch: "demo1", n: 2, at: ago(6), title: "About", on: "", text: "Add a map of every job this year", photos: 0, status: "declined", statusAt: ago(5),
+        msgs: [{ by: "sw", text: "That needs its own page. Pick a time under Let's talk to go over it.", at: ago(5) }] } ] };
   }
 
   // Photos dragged from the computer straight onto a box on their page: the box lights up
@@ -1729,7 +1826,7 @@
 
     if (MODE === "hub" && st.sent) newList(true);   // sent last time: their page starts fresh, no leftover "Sent" bar
     render();
-    if (MODE === "hub") { loadStats(); dropOnBoxes(); }
+    if (MODE === "hub") { loadStats(); loadRequests(); dropOnBoxes(); }
     if (photosBox()) {
       window.addEventListener("popstate", function () {
         if (location.hash === "#photos") { if (panel !== "photos" && !els.veil && !busy) openPhotos(true); }
