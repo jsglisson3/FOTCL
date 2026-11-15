@@ -24,7 +24,8 @@
  *   data-hub        this page is the client's own page (and the password page)
  *   data-login-url  where that page lives (default: /portal/)
  *   data-door       the hidden way in (default: the "Powered by Stray Wolf" badge).
- *                   Press and hold it for 2 seconds: a soft moonlight grows from it
+ *                   Press and hold it for a little over a second (a press just beside
+ *                   it counts, and a finger may drift a little): a soft moonlight grows from it
  *                   (the wolf's eyes glow), washes over the screen, and the client's
  *                   page comes up out of it. A normal tap works as usual. Any CSS
  *                   selector works, several too (".swt-badge, .moon-door"); inside
@@ -73,7 +74,7 @@
   var IS_HUB = S.hasAttribute("data-hub") || S.hasAttribute("data-login");
   var MODE = IS_HUB ? "hub" : "edit";   // hub = their own page; edit = Edit mode on the site
   var LOGIN_URL = S.getAttribute("data-login-url") || "/portal/";
-  var DOOR = S.getAttribute("data-door") || ".swt-badge";   // the hidden way in: hold this for 2 seconds
+  var DOOR = S.getAttribute("data-door") || ".swt-badge";   // the hidden way in: hold this for a little over a second
   var NAME = S.getAttribute("data-name") || "";   // the business name, for "Welcome, ..." on the login box
   var LOGO = S.getAttribute("data-logo") || "";   // their logo, shown on the login box
   var CAPTION_EXAMPLE = S.getAttribute("data-caption-example") || "";   // "the new shed pad": the example caption under a note's first photo
@@ -1839,7 +1840,8 @@
     else if (st.sent) { /* the dock already says it was sent */ }
   }
 
-  // The hidden door: press and hold the Stray Wolf badge (or data-door) for 2 seconds.
+  // The hidden door: press and hold the Stray Wolf badge (or data-door) for 1.2 seconds.
+  // A press just beside it counts, and the pointer may drift a little while holding.
   // A soft moonlight grows from it (the wolf's eyes glow orange too), then the light
   // washes over the whole screen and the client's page comes up out of it. Let go
   // early and the light fades away; a normal tap still follows the badge's link.
@@ -1847,9 +1849,14 @@
   function door() {
     if (!DOOR || DOOR === "none" || IS_HUB) return;
     // so a long press on a phone doesn't open the link menu, select text or scroll instead
-    var prep = function () { Array.prototype.forEach.call(document.querySelectorAll(DOOR), function (el) { el.style.webkitTouchCallout = "none"; el.style.webkitUserSelect = "none"; el.style.userSelect = "none"; el.style.touchAction = "none"; }); };
+    var doors = function () { return Array.prototype.slice.call(document.querySelectorAll(DOOR)); };
+    var prep = function () { doors().forEach(function (el) { el.style.webkitTouchCallout = "none"; el.style.webkitUserSelect = "none"; el.style.userSelect = "none"; el.style.touchAction = "none"; }); };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", prep); else prep();
-    var HOLD = 2000, timer = 0, glow = null, glowAnim = null, eyes = [], opened = false, startX = 0, startY = 0;
+    var HOLD = 1200;   // how long to hold, in ms
+    var REACH = 24;    // a press this many px outside the door still counts
+    var DRIFT = 40;    // the pointer may wander this many px during the hold
+    var THEIRS = "a, button, input, select, textarea, label, summary, [role=\"button\"]";   // a press on one of these is its own, never a near miss
+    var timer = 0, glow = null, glowAnim = null, eyes = [], opened = false, startX = 0, startY = 0;
     var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     function fixed(css) { var d = document.createElement("div"); d.setAttribute("aria-hidden", "true"); d.setAttribute("data-site-notes-light", ""); d.style.cssText = "position:fixed;pointer-events:none;z-index:2147483646;" + css; document.body.appendChild(d); return d; }
     function reset() {
@@ -1860,6 +1867,18 @@
         else g.remove();
       }
       eyes.forEach(function (e) { e.style.fill = ""; e.style.filter = ""; }); eyes = [];
+    }
+    function doorAt(e) {
+      var on = e.target.closest && e.target.closest(DOOR);
+      if (on || (e.target.closest && e.target.closest(THEIRS))) return on;
+      var best = null, least = REACH;
+      doors().forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (!r.width) return;
+        var off = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom));
+        if (off <= least) { least = off; best = el; }
+      });
+      return best;
     }
     function start(e, el) {
       if (e.button > 0) return;
@@ -1887,12 +1906,12 @@
         setTimeout(go, 1200);                  // in case the animation never reports back
       }, HOLD);
     }
-    document.addEventListener("pointerdown", function (e) { var el = e.target.closest && e.target.closest(DOOR); if (el) start(e, el); }, true);
-    document.addEventListener("pointermove", function (e) { if (timer && Math.abs(e.clientX - startX) + Math.abs(e.clientY - startY) > 14) reset(); }, true);
+    document.addEventListener("pointerdown", function (e) { var el = doorAt(e); if (el) start(e, el); }, true);
+    document.addEventListener("pointermove", function (e) { if (timer && Math.hypot(e.clientX - startX, e.clientY - startY) > DRIFT) reset(); }, true);
     ["pointerup", "pointercancel"].forEach(function (n) { window.addEventListener(n, function () { if (timer && !opened) reset(); }, true); });
     // after a full hold, the badge's own link must not open as well
-    document.addEventListener("click", function (e) { if (opened && e.target.closest && e.target.closest(DOOR)) { e.preventDefault(); e.stopPropagation(); } }, true);
-    document.addEventListener("contextmenu", function (e) { if (e.target.closest && e.target.closest(DOOR) && (timer || opened)) e.preventDefault(); }, true);
+    document.addEventListener("click", function (e) { if (opened) { e.preventDefault(); e.stopPropagation(); } }, true);
+    document.addEventListener("contextmenu", function (e) { if (timer || opened) e.preventDefault(); }, true);
     document.addEventListener("dragstart", function (e) { if (e.target.closest && e.target.closest(DOOR)) e.preventDefault(); }, true);
     // coming back with the browser's Back button: no leftover light
     window.addEventListener("pageshow", function (e) { if (e.persisted) { opened = false; Array.prototype.forEach.call(document.querySelectorAll("[data-site-notes-light]"), function (d) { d.remove(); }); } });
