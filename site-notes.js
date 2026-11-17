@@ -1846,7 +1846,7 @@
     else if (st.sent) { /* the dock already says it was sent */ }
   }
 
-  // The hidden door: press and hold the Stray Wolf badge (or data-door) for 1.2 seconds.
+  // The hidden door: press and hold the Stray Wolf badge (or data-door) for 0.9 seconds.
   // A press just beside it counts, and the pointer may drift a little while holding.
   // The site's own logo (data-door-logo) opens the same way, pressed on the logo itself.
   // A soft moonlight grows from it (the wolf's eyes glow orange too), then the light
@@ -1861,7 +1861,7 @@
     // under the finger either, but a logo still does, because that is where a thumb starts a swipe
     var prep = function () { doors().forEach(function (el) { el.style.webkitTouchCallout = "none"; el.style.webkitUserSelect = "none"; el.style.userSelect = "none"; if (!isLogo(el)) el.style.touchAction = "none"; }); };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", prep); else prep();
-    var HOLD = 1200;   // how long to hold, in ms
+    var HOLD = 900;    // how long to hold, in ms (1200 until Nov 17 2026: about 25% shorter now)
     var REACH = 24;    // a press this many px outside the door still counts
     var DRIFT = 40;    // the pointer may wander this many px during the hold
     var THEIRS = "a, button, input, select, textarea, label, summary, [role=\"button\"]";   // a press on one of these is its own, never a near miss

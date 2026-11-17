@@ -1,6 +1,7 @@
 {
-  "version": "V3",
+  "version": "V4",
   "changes": [
+    { "version": "V4", "date": "2026-11-17", "note": "Client Portal: quicker to open (a shorter hold)." },
     { "version": "V3", "date": "2026-11-15", "note": "Client Portal: one more way to open it." },
     { "version": "V2", "date": "2026-11-15", "note": "Client Portal: quicker to open." },
     { "version": "V1", "date": "2026-11-15", "note": "Client Portal: a Your requests list shows where each request stands. Version log starts here." }
