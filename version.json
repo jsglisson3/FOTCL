@@ -1,6 +1,7 @@
 {
-  "version": "V7",
+  "version": "V8",
   "changes": [
+    { "version": "V8", "date": "2026-12-02", "note": "The Client Portal, the contact form and the library hours now reach Stray Wolf at straywolftech.com/core, Stray Wolf's own address, so they work on networks that block the old one. If straywolftech.com/core can't be reached, they use the old address instead, so nothing stops working. Nothing else changes on this website." },
     { "version": "V7", "date": "2026-12-02", "note": "Client Portal: Photos and Business info are now pages of their own in the menu, right after Website info. On Photos, send photos with a few words on each, and say where one goes only if you want to. Business info holds your hours, holidays, contact info and social pages, ready to change right there. Nothing else changes on this website." },
     { "version": "V6", "date": "2026-12-02", "note": "Client Portal: where your form's emails go is one box per address, and holidays are added from a short list. Nothing else changes on this website." },
     { "version": "V5", "date": "2026-12-01", "note": "Client Portal: faster and smoother, with the latest updates." },

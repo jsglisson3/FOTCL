@@ -687,15 +687,32 @@ if (backToTop) {
 // keeps a copy in their Client Portal. The form only shows once it's switched
 // on (Testing or On) in Stray Wolf Admin; until then, and if the service can't
 // be reached, the page simply shows the email addresses above it.
+// SW Core is asked at Stray Wolf's own address, and once more at its Cloudflare
+// address when that gives no answer or a page that isn't SW Core's (a filter's
+// block page); that one is then used for the rest of the visit.
 const contactBox = document.querySelector("[data-contact-form]");
 if (contactBox) {
-    const FORM_API = "https://site-notes.jsglisson.workers.dev/api/form?site=friends-of-the-colony-public-library";
+    const FORM_PATH = "/api/form?site=friends-of-the-colony-public-library";
+    const FORM_BACKUP = "https://site-notes.jsglisson.workers.dev";
+    let formAt = "https://straywolftech.com/core";
+    const ask = (init) => {
+        const at = formAt;
+        return fetch(at + FORM_PATH, init)
+            .then((response) => {
+                if (at !== FORM_BACKUP && /^text\//i.test(response.headers.get("content-type") || "")) throw response;
+                return response;
+            })
+            .catch((error) => {
+                if (at === FORM_BACKUP) throw error;
+                return fetch(FORM_BACKUP + FORM_PATH, init).then((response) => { formAt = FORM_BACKUP; return response; });
+            });
+    };
     const form = contactBox.querySelector("form");
     const status = form.querySelector(".form-status");
     const button = form.querySelector("button[type=submit]");
     const openedAt = Date.now();
 
-    fetch(FORM_API)
+    ask()
         .then((response) => (response.ok ? response.json() : null))
         .then((answer) => {
             if (answer && (answer.state === "on" || answer.state === "test")) contactBox.hidden = false;
@@ -723,7 +740,7 @@ if (contactBox) {
         button.disabled = true;
         say("Sending...");
         try {
-            const response = await fetch(FORM_API, {
+            const response = await ask({
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ title: "message", fields: answers, page: location.pathname, ms: Date.now() - openedAt, website: value("website") }),

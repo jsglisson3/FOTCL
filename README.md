@@ -62,7 +62,7 @@ Every time you Commit and Sync, GitHub tests every page: links, HTML errors, Jav
 
 ## Keeping the accounts safe
 
-The site itself has no passwords or databases. Its one form, on the Contact page, goes through Stray Wolf's service, which blocks robots and limits how often it can be used. So the real risks are the accounts around it.
+The site itself has no passwords or databases. Its one form, on the Contact page, goes through Stray Wolf's service (SW Core at https://straywolftech.com/core, or its backup address https://site-notes.jsglisson.workers.dev when that can't be reached), which blocks robots and limits how often it can be used. So the real risks are the accounts around it.
 
 - **Turn on two-step sign-in** (2FA) for GitHub, Cloudflare, Donorbox, Google Drive, GoDaddy (domain and email), Facebook and Instagram.
 - **Have a second person with access** to each account, chosen by the board, so the Friends never get locked out if one volunteer steps away.
