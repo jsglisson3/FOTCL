@@ -1,6 +1,7 @@
 {
-  "version": "V5",
+  "version": "V6",
   "changes": [
+    { "version": "V6", "date": "2026-12-02", "note": "Client Portal: where your form's emails go is one box per address, and holidays are added from a short list. Nothing else changes on this website." },
     { "version": "V5", "date": "2026-12-01", "note": "Client Portal: faster and smoother, with the latest updates." },
     { "version": "V4", "date": "2026-11-17", "note": "Client Portal: quicker to open (a shorter hold)." },
     { "version": "V3", "date": "2026-11-15", "note": "Client Portal: one more way to open it." },
