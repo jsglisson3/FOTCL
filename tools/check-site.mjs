@@ -5,7 +5,9 @@
 //
 // What it checks on every page:
 //   1. Every link and #jump inside the site goes somewhere real,
-//      and every logo listed in sponsors.js exists
+//      and every logo listed in sponsors.js exists. The menu and the
+//      footer are the same on every page, and the hours typed on
+//      contact.html match LIBRARY_HOURS in script.js
 //   2. No JavaScript errors while the page loads
 //   3. Nothing makes the page scroll sideways on a phone
 //   4. The axe accessibility checker finds no problems
@@ -49,6 +51,28 @@ for (const page of pages) {
     }
 }
 
+// ----- The menu and footer are the same on every page -----
+// They're copied onto every page, so a change made on one page and not the
+// others shows up here. Only the "you are here" mark in the menu may differ
+// (and the moon in the footer, which opens the Client Portal, is left off
+// the two pages that don't load the portal: 404.html and styleguide.html).
+const sameEverywhere = (html, pattern) => (html.match(pattern)?.[0] ?? "")
+    .replace(/ aria-current="page"/g, "")
+    .replace(/<g class="moon-door"><circle[^>]*\/>(<circle[^>]*?)(?: data-door-center)?([^>]*\/>)<\/g>/, "$1$2")
+    .replace(/ data-door-center/g, "");
+for (const [part, pattern] of [["menu", /<header class="site-header"[\s\S]*?<\/header>/], ["footer", /<footer class="site-footer"[\s\S]*?<\/footer>/]]) {
+    const first = sameEverywhere(readFileSync(join(SITE, "index.html"), "utf8"), pattern);
+    for (const page of pages) {
+        const html = readFileSync(join(SITE, page), "utf8");
+        if (!pattern.test(html)) continue;
+        const mine = sameEverywhere(html, pattern);
+        if (mine === first) continue;
+        const a = first.split("\n"), b = mine.split("\n");
+        const line = a.findIndex((text, i) => text !== b[i]);
+        problems.push(`${page}: the ${part} differs from index.html (around: "${(b[line] ?? "").trim().slice(0, 90)}"). Change it the same way on every page.`);
+    }
+}
+
 // ----- The Business Friends list (sponsors.js) -----
 const sponsorsFile = join(SITE, "sponsors.js");
 if (existsSync(sponsorsFile)) {
@@ -84,6 +108,15 @@ for (const [label, viewport] of [["laptop", { width: 1280, height: 900 }], ["pho
 
         await tab.goto(pathToFileURL(join(SITE, page)).href);
         await tab.waitForTimeout(500);
+
+        // The hours typed on contact.html (shown with JavaScript off) match LIBRARY_HOURS
+        if (page === "contact.html" && label === "laptop") {
+            const typed = [...readFileSync(join(SITE, page), "utf8").matchAll(/<div class="hours-row"><dt>([^<]*)<\/dt><dd>([^<]*)<\/dd><\/div>/g)].map((m) => `${m[1]}: ${m[2]}`);
+            const fromScript = await tab.evaluate(() => hourRows(LIBRARY_HOURS).map((row) => `${row.label}: ${row.span}`));
+            if (typed.join(" | ") !== fromScript.join(" | ")) {
+                problems.push(`contact.html: the hours typed in the page (${typed.join(", ")}) don't match LIBRARY_HOURS in script.js (${fromScript.join(", ")}). Change both.`);
+            }
+        }
 
         const sideways = await tab.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         if (sideways > 0) problems.push(`${page} (${label}): the page scrolls sideways by ${sideways}px`);

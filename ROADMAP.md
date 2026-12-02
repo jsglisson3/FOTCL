@@ -24,10 +24,18 @@ Check items off (`[x]`) as they're done.
 - [x] Style guide page for anyone editing the site (`styleguide.html`)
 - [x] Code tidy-up: unused styles removed, and a table of contents at the top of `style.css`
 - [x] Business Friends showcase: one list in `sponsors.js`, logos that link to each business, a new random order on every visit, a home page row that scrolls once it's full (with a Pause button), and an open "Your Business Here" spot
+- [x] Give Once buttons (Join page and every footer) and membership links that open Donorbox with the level already picked
+- [x] Contact page form: messages go to the Friends by email, with robot protection. It shows once it's switched on in Stray Wolf Admin
+- [x] Library hours and holiday closings come from Stray Wolf Admin; a holiday list shows on the Contact page in the two weeks before
+- [x] Events page shows the next book sale card between events, and events carry search-engine event details
+- [x] Photos also come as smaller WebP copies (about a third less to download)
+- [x] Header, top bar and footer line up with the page; bigger pages on very large screens
+- [x] Automatic checks also catch a menu or footer that differs between pages, and hours typed differently from `script.js`
 
 ## Chunk A: Quick checks for Jeremy (no code)
 
 - [ ] After the next Commit and Sync, open the Actions tab on GitHub and look for the green check
+- [ ] Move the site to Cloudflare Pages and make the GitHub repository private (steps from Stray Wolf)
 - [ ] Click a few newsletter links (Google Drive) and make sure they open
 - [ ] Try one test membership on Donorbox, or ask the treasurer to
 - [ ] Show the draft to your friend at the library and collect feedback
@@ -37,9 +45,7 @@ Check items off (`[x]`) as they're done.
 
 - [ ] Confirm the facts with the Friends: prices, emails, bylaws date, Privacy and Accessibility page wording
 - [ ] Ask if the board wants a "Meet the Board" section (only with each person's permission)
-- [ ] Ask if they want a one-time donation option beside memberships (Donorbox can do both)
-- [ ] Check if Donorbox can open with the chosen level already filled in, so each "Join as a ..." link skips a step
-- [ ] Ask whether there's a newer newsletter than Fall/Summer 2025
+- [ ] Confirm the board is happy with the new "Give Once" buttons (Donorbox's one-time option on the same form)
 - [ ] Ask which membership level each Business Friend is at, then add it in `sponsors.js` (Partners and Patrons get bigger spots)
 - [ ] Ask each Business Friend for a sharp copy of their logo, and if they're happy with the link to their website
 
@@ -58,7 +64,7 @@ The step-by-step version is the launch checklist in `README.md`.
 
 - [ ] Ask the logo's designer for an SVG version (sharper and smaller than the PNG)
 - [ ] Remove the draft banner, and the "noindex" tag from every page except `styleguide.html`
-- [ ] Connect fotcpl.org in GitHub Pages, then add it to Google Search Console with the sitemap
+- [ ] Connect fotcpl.org in Cloudflare Pages, then add it to Google Search Console with the sitemap
 - [ ] Test the old-address redirects on the live site (the list is in `404.html`)
 - [ ] On fotcpl.org, switch `404.html` to addresses starting with `/` (like `/style.css`), so the page keeps its styling for any mistyped address
 - [ ] Share a page on Facebook and check the preview image appears

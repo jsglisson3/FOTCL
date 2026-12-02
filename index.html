@@ -47,6 +47,9 @@
     <script src="sponsors.js" defer></script>
     <script src="analytics.js" defer></script>
     <script src="script.js" defer></script>
+    <!-- The library hours, holidays and special closures saved as the Friends' Business info in
+         Stray Wolf Admin. Comes after script.js, which listens for it. Same file on every client site. -->
+    <script src="info.js" defer data-site="friends-of-the-colony-public-library"></script>
     <script src="site-notes.js" data-site="friends-of-the-colony-public-library" data-api="https://site-notes.jsglisson.workers.dev" data-login-url="portal/" data-door=".swt-badge, .moon-door" data-door-logo=".brand, .footer-logo" defer data-caption-example="the book sale"></script>
     <!-- Tells search engines who the Friends are (shows in Google's info panels) -->
     <script type="application/ld+json">
@@ -58,6 +61,8 @@
         "url": "https://fotcpl.org/",
         "logo": "https://fotcpl.org/images/logo.png",
         "description": "A 501(c)(3) nonprofit organization dedicated to supporting, enhancing and promoting the work of The Colony Public Library.",
+        "nonprofitStatus": "https://schema.org/Nonprofit501c3",
+        "areaServed": { "@type": "City", "name": "The Colony, Texas" },
         "email": "info@fotcpl.org",
         "address": {
             "@type": "PostalAddress",
@@ -66,6 +71,11 @@
             "addressRegion": "TX",
             "postalCode": "75056",
             "addressCountry": "US"
+        },
+        "potentialAction": {
+            "@type": "DonateAction",
+            "name": "Give once or become a Friend",
+            "target": "https://donorbox.org/fotcpl"
         },
         "sameAs": [
             "https://www.facebook.com/FOTCPL/",
@@ -143,9 +153,9 @@
                 </div>
                 <!-- The Friends logo, brought to life: three friends above an open book -->
                 <div class="hero-friends">
-                    <img class="friend friend-left" src="images/photos/crafts-400.jpg" srcset="images/photos/crafts-400.jpg 400w, images/photos/crafts-800.jpg 800w, images/photo-originals/crafts.jpg 1600w" sizes="(max-width: 760px) 140px, 205px" width="1600" height="1067" alt="A smiling boy at a craft table in the library">
-                    <img class="friend friend-center" fetchpriority="high" src="images/photos/story-time-800.jpg" srcset="images/photos/story-time-400.jpg 400w, images/photos/story-time-800.jpg 800w, images/photo-originals/story-time.jpg 1600w" sizes="(max-width: 760px) 175px, 260px" width="1600" height="1200" alt="Children at story time with a costumed character">
-                    <img class="friend friend-right" src="images/photos/unicorn-visit-400.jpg" srcset="images/photos/unicorn-visit-400.jpg 400w, images/photos/unicorn-visit-800.jpg 800w, images/photo-originals/unicorn-visit.jpg 1280w" sizes="(max-width: 760px) 140px, 205px" width="1280" height="720" alt="A presenter beside a giant pink unicorn plush">
+                    <picture><source type="image/webp" srcset="images/photos/crafts-400.webp 400w, images/photos/crafts-800.webp 800w, images/photo-originals/crafts.webp 1600w" sizes="(max-width: 760px) 140px, 205px"><img class="friend friend-left" src="images/photos/crafts-400.jpg" srcset="images/photos/crafts-400.jpg 400w, images/photos/crafts-800.jpg 800w, images/photo-originals/crafts.jpg 1600w" sizes="(max-width: 760px) 140px, 205px" width="1600" height="1067" alt="A smiling boy at a craft table in the library"></picture>
+                    <picture><source type="image/webp" srcset="images/photos/story-time-400.webp 400w, images/photos/story-time-800.webp 800w, images/photo-originals/story-time.webp 1600w" sizes="(max-width: 760px) 175px, 260px"><img class="friend friend-center" fetchpriority="high" src="images/photos/story-time-800.jpg" srcset="images/photos/story-time-400.jpg 400w, images/photos/story-time-800.jpg 800w, images/photo-originals/story-time.jpg 1600w" sizes="(max-width: 760px) 175px, 260px" width="1600" height="1200" alt="Children at story time with a costumed character"></picture>
+                    <picture><source type="image/webp" srcset="images/photos/unicorn-visit-400.webp 400w, images/photos/unicorn-visit-800.webp 800w, images/photo-originals/unicorn-visit.webp 1280w" sizes="(max-width: 760px) 140px, 205px"><img class="friend friend-right" src="images/photos/unicorn-visit-400.jpg" srcset="images/photos/unicorn-visit-400.jpg 400w, images/photos/unicorn-visit-800.jpg 800w, images/photo-originals/unicorn-visit.jpg 1280w" sizes="(max-width: 760px) 140px, 205px" width="1280" height="720" alt="A presenter beside a giant pink unicorn plush"></picture>
 
                     <div class="hero-booker">
                         <svg class="booker" viewBox="-18 62 364 222" role="img" aria-labelledby="booker-title">
@@ -252,23 +262,23 @@
                 </div>
                 <div class="mosaic">
                     <a class="photo photo-large" href="gallery.html" data-caption="Story time at the library">
-                        <img src="images/photos/story-time-1200.jpg" srcset="images/photos/story-time-400.jpg 400w, images/photos/story-time-800.jpg 800w, images/photos/story-time-1200.jpg 1200w, images/photo-originals/story-time.jpg 1600w" sizes="(max-width: 960px) calc(100vw - 48px), 580px" width="1600" height="1200" alt="Children gathered on the floor for story time with a costumed character" loading="lazy" decoding="async">
+                        <picture><source type="image/webp" srcset="images/photos/story-time-400.webp 400w, images/photos/story-time-800.webp 800w, images/photos/story-time-1200.webp 1200w, images/photo-originals/story-time.webp 1600w" sizes="(max-width: 960px) calc(100vw - 48px), 580px"><img src="images/photos/story-time-1200.jpg" srcset="images/photos/story-time-400.jpg 400w, images/photos/story-time-800.jpg 800w, images/photos/story-time-1200.jpg 1200w, images/photo-originals/story-time.jpg 1600w" sizes="(max-width: 960px) calc(100vw - 48px), 580px" width="1600" height="1200" alt="Children gathered on the floor for story time with a costumed character" loading="lazy" decoding="async"></picture>
                         <span class="photo-caption" aria-hidden="true">Story time at the library</span>
                     </a>
                     <a class="photo" href="gallery.html" data-caption="Crafts at the library">
-                        <img src="images/photos/crafts-800.jpg" srcset="images/photos/crafts-400.jpg 400w, images/photos/crafts-800.jpg 800w, images/photos/crafts-1200.jpg 1200w, images/photo-originals/crafts.jpg 1600w" sizes="(max-width: 960px) calc(50vw - 30px), 290px" width="1600" height="1067" alt="Children making crafts at a table in the library" loading="lazy" decoding="async">
+                        <picture><source type="image/webp" srcset="images/photos/crafts-400.webp 400w, images/photos/crafts-800.webp 800w, images/photos/crafts-1200.webp 1200w, images/photo-originals/crafts.webp 1600w" sizes="(max-width: 960px) calc(50vw - 30px), 290px"><img src="images/photos/crafts-800.jpg" srcset="images/photos/crafts-400.jpg 400w, images/photos/crafts-800.jpg 800w, images/photos/crafts-1200.jpg 1200w, images/photo-originals/crafts.jpg 1600w" sizes="(max-width: 960px) calc(50vw - 30px), 290px" width="1600" height="1067" alt="Children making crafts at a table in the library" loading="lazy" decoding="async"></picture>
                         <span class="photo-caption" aria-hidden="true">Crafts at the library</span>
                     </a>
                     <a class="photo" href="gallery.html" data-caption="Fishing Fundamentals, 2019">
-                        <img src="images/photo-originals/fishing-fundamentals-2019.jpg" srcset="images/photos/fishing-fundamentals-2019-400.jpg 400w, images/photo-originals/fishing-fundamentals-2019.jpg 720w" sizes="(max-width: 960px) calc(50vw - 30px), 290px" width="720" height="960" alt="A kayak with fishing gear on display inside the library" loading="lazy" decoding="async">
+                        <picture><source type="image/webp" srcset="images/photos/fishing-fundamentals-2019-400.webp 400w, images/photo-originals/fishing-fundamentals-2019.webp 720w" sizes="(max-width: 960px) calc(50vw - 30px), 290px"><img src="images/photo-originals/fishing-fundamentals-2019.jpg" srcset="images/photos/fishing-fundamentals-2019-400.jpg 400w, images/photo-originals/fishing-fundamentals-2019.jpg 720w" sizes="(max-width: 960px) calc(50vw - 30px), 290px" width="720" height="960" alt="A kayak with fishing gear on display inside the library" loading="lazy" decoding="async"></picture>
                         <span class="photo-caption" aria-hidden="true">Fishing Fundamentals, 2019</span>
                     </a>
                     <a class="photo" href="gallery.html" data-caption="TCPL staff and volunteers with the Lions Club Little Free Library">
-                        <img src="images/photos/little-free-library-800.jpg" srcset="images/photos/little-free-library-400.jpg 400w, images/photos/little-free-library-800.jpg 800w, images/photos/little-free-library-1200.jpg 1200w, images/photo-originals/little-free-library.jpg 1600w" sizes="(max-width: 960px) calc(50vw - 30px), 290px" width="1600" height="900" alt="Library staff and volunteers standing with a Little Free Library" loading="lazy" decoding="async">
+                        <picture><source type="image/webp" srcset="images/photos/little-free-library-400.webp 400w, images/photos/little-free-library-800.webp 800w, images/photos/little-free-library-1200.webp 1200w, images/photo-originals/little-free-library.webp 1600w" sizes="(max-width: 960px) calc(50vw - 30px), 290px"><img src="images/photos/little-free-library-800.jpg" srcset="images/photos/little-free-library-400.jpg 400w, images/photos/little-free-library-800.jpg 800w, images/photos/little-free-library-1200.jpg 1200w, images/photo-originals/little-free-library.jpg 1600w" sizes="(max-width: 960px) calc(50vw - 30px), 290px" width="1600" height="900" alt="Library staff and volunteers standing with a Little Free Library" loading="lazy" decoding="async"></picture>
                         <span class="photo-caption" aria-hidden="true">TCPL staff and volunteers with the Lions Club Little Free Library</span>
                     </a>
                     <a class="photo" href="gallery.html" data-caption="Technology at the library">
-                        <img src="images/photos/technology-800.jpg" srcset="images/photos/technology-400.jpg 400w, images/photos/technology-800.jpg 800w, images/photos/technology-1200.jpg 1200w, images/photo-originals/technology.jpg 1600w" sizes="(max-width: 960px) calc(50vw - 30px), 290px" width="1600" height="1200" alt="Visitors trying out computers and technology at the library" loading="lazy" decoding="async">
+                        <picture><source type="image/webp" srcset="images/photos/technology-400.webp 400w, images/photos/technology-800.webp 800w, images/photos/technology-1200.webp 1200w, images/photo-originals/technology.webp 1600w" sizes="(max-width: 960px) calc(50vw - 30px), 290px"><img src="images/photos/technology-800.jpg" srcset="images/photos/technology-400.jpg 400w, images/photos/technology-800.jpg 800w, images/photos/technology-1200.jpg 1200w, images/photo-originals/technology.jpg 1600w" sizes="(max-width: 960px) calc(50vw - 30px), 290px" width="1600" height="1200" alt="Visitors trying out computers and technology at the library" loading="lazy" decoding="async"></picture>
                         <span class="photo-caption" aria-hidden="true">Technology at the library</span>
                     </a>
                 </div>
@@ -320,9 +330,9 @@
                 <div class="panel">
                     <h3>Recent Editions</h3>
                     <ul class="edition-list">
+                    <li><span>Fall/Summer 2025 <span class="pill">Latest</span></span> <a href="https://drive.google.com/file/d/1GedCenfs_JHSmPewjI02k61Ts4Y0SgpV/view?usp=drive_link">Read<span class="visually-hidden"> Fall/Summer 2025</span></a></li>
                     <li><span>Spring 2024</span> <a href="https://drive.google.com/file/d/1uhjwmdLAmmwCYO8faxuGfRiGjXI7W4Y5/view">Read<span class="visually-hidden"> Spring 2024</span></a></li>
                     <li><span>Fall 2023</span> <a href="https://drive.google.com/file/d/18XxtM5APs7OcWTberMKBUJpTNLZ5GoJG/view?usp=sharing">Read<span class="visually-hidden"> Fall 2023</span></a></li>
-                    <li><span>Spring 2023</span> <a href="https://drive.google.com/file/d/1TmdzlfOMfaEbMUuW-HgylOlRQO4sABIV/view?usp=drive_link">Read<span class="visually-hidden"> Spring 2023</span></a></li>
                     </ul>
                 </div>
             </div>
@@ -374,7 +384,7 @@
                 <h2 class="partners-title">Community Partners</h2>
                 <ul class="logo-row partner-logos">
                     <li><a href="https://www.thecolonytx.gov/404/Library"><img src="images/partners/the-colony-public-library.png" width="320" height="176" alt="The Colony Public Library" loading="lazy"></a></li>
-                    <li><a href="https://www.thecolonychamber.org/"><img src="images/partners/the-colony-chamber.png" width="200" height="200" alt="The Colony Chamber of Commerce" loading="lazy"></a></li>
+                    <li><a href="https://www.thecolonychamber.org/"><img src="images/partners/the-colony-chamber.jpg" width="200" height="200" alt="The Colony Chamber of Commerce" loading="lazy"></a></li>
                     <li><a href="https://www.visitthecolonytx.com/"><img src="images/partners/visit-the-colony.png" width="242" height="210" alt="Visit The Colony, Texas" loading="lazy"></a></li>
                     <li><a href="https://www.northtexasgivingday.org/fotcpl"><img src="images/partners/north-texas-giving-day.png" width="180" height="86" alt="North Texas Giving Day" loading="lazy"></a></li>
                 </ul>
@@ -474,6 +484,7 @@
                 <h2>Support the Friends</h2>
                 <ul>
                     <li><a href="join.html">Join or Renew</a></li>
+                    <li><a href="https://donorbox.org/fotcpl?default_interval=o">Give Once</a></li>
                     <li><a href="https://www.krogercommunityrewards.com">Kroger Community Rewards</a> <span class="footer-note">(NE251)</span></li>
                     <li><a href="https://www.northtexasgivingday.org/fotcpl">North Texas Giving Day</a></li>
                 </ul>

@@ -9,128 +9,78 @@
 <title>Client Portal · Stray Wolf Technology</title>
 <!--
   The Friends' Client Portal for sending Stray Wolf changes and photos (Site Notes, by Stray Wolf Technology).
+  Stray Wolf's standard portal page (the same as every client's) with the Friends' details filled in.
   Hidden from search engines. Opens from /portal/ on the site, or hold the Friends logo, the moon or the
   "Powered by Stray Wolf" wolf in the footer for a little over a second.
-  "On your site now" in each box shows what the site says today (copied from the pages, Nov 13 2026).
+  "On your site now" in each box shows what the site says today (copied from the pages, Dec 1 2026).
   When the site changes, update it here too. Never make anything up.
-  Photos box: opens the Photos page (site-notes.js). "On your site now" there is the list in
-  <template data-site-photos> at the bottom: every photo on the site's pages (Nov 13 2026), with the
-  pages it's on. Update it when photos are added.
-  Numbers card: stays hidden until Google Analytics is set up for this site (the notes service needs the
-  GA4 property ID saved as ga:friends-of-the-colony-public-library). "Phone calls" and "Form requests"
-  count GA4 events named phone_call_click and generate_lead. Wording follows the admin's Analytics tab.
+  Library hours: the box opens the business info editor (info-editor.js). What's saved there shows on the
+  Contact page and in every "Open now" note within a minute. data-info-typed is LIBRARY_HOURS in script.js
+  (Sunday first; "closed" = closed that day): keep the two the same.
+  Contact info and social pages are sent to Stray Wolf as a request, since those spots on the site are typed.
+  Each social row's name has data-brand="facebook" (and so on): site-notes.js puts that site's logo before it.
+  Photos box: opens the Photos page. "On your site now" there is the list in <template data-site-photos>
+  at the bottom: every photo on the site's pages, with the pages it's on. Update it when photos are added.
+  Home's numbers: none until Google Analytics is set up for this site (the notes service needs the GA4
+  property ID saved as ga:friends-of-the-colony-public-library). "Phone calls" and "Form messages" count
+  GA4 events named phone_call_click and generate_lead.
 -->
 <style>
   @font-face{font-family:"SW Zilla";src:url("brand/zilla-slab-600.woff2") format("woff2");font-weight:600;font-display:swap}
   @font-face{font-family:"SW Zilla";src:url("brand/zilla-slab-700.woff2") format("woff2");font-weight:700;font-display:swap}
   @font-face{font-family:"SW Mono";src:url("brand/plex-mono-500.woff2") format("woff2");font-weight:500;font-display:swap}
-  :root{--paper:#F4F2EE;--card:#fff;--stone:#EEE9E1;--ink:#24221F;--muted:#625c53;--soft:#8a8277;--line:#e4ded4;--accent:#C2541B;--accent-hi:#D9531E;--accent-soft:#FBEEE6;
+  @font-face{font-family:"SW Inter";src:url("brand/inter.woff2") format("woff2");font-weight:100 900;font-display:swap}
+  :root{--paper:#F4F2EE;--card:#fff;--stone:#EEE9E1;--ink:#24221F;--muted:#625c53;--soft:#6f685e;--line:#e4ded4;--accent:#C2541B;--accent-text:#A8461A;--accent-hi:#D9531E;--accent-soft:#FBEEE6;
         --sage:#5F7152;--sage-soft:#EDF2E8;--char:#24221F;
-        --slab:"SW Zilla","Zilla Slab",Georgia,serif;--mono:"SW Mono","IBM Plex Mono",ui-monospace,Menlo,monospace}
+        --slab:"SW Zilla","Zilla Slab",Georgia,serif;--mono:"SW Mono","IBM Plex Mono",ui-monospace,Menlo,monospace;
+        --sw-text:"SW Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
   *{box-sizing:border-box}
   html.swn-locked main{visibility:hidden}
-  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sw-text);-webkit-font-smoothing:antialiased;overflow-x:hidden;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
   a{color:inherit}
-  .wrap{max-width:900px;margin:0 auto;padding:0 20px}
+  .wrap{max-width:940px;margin:0 auto;padding:0 20px}
+  main.wrap{flex:1 0 auto;width:100%;padding-bottom:64px}
+  .sw-shell{flex:1 0 auto}   /* the page between header and footer grows, so the footer stays at the bottom, under the login box */
 
-  /* ---------- header ---------- */
-  .sw-head{position:sticky;top:0;z-index:5;background:rgba(244,242,238,.9);-webkit-backdrop-filter:saturate(1.2) blur(10px);backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid var(--line)}
-  .sw-head .wrap{max-width:1180px;display:flex;align-items:center;gap:16px;min-height:60px}
-  .sw-brand{display:block;line-height:0}
-  .sw-brand img{height:30px;width:auto}
+  /* ---------- header: a charcoal Stray Wolf strip (who runs the portal, private, Help, Log out). The pages are a white
+     side menu beside the page, like Stray Wolf's admin (site-notes.js draws and styles it; a phone keeps the bar along
+     the bottom). The strip: Nov 17 2026; the pages: Nov 24 2026; the side menu: Nov 29 2026. ---------- */
+  .sw-head{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 6px 18px -16px rgb(36 34 31 / .5)}
+  .sw-head .wrap{max-width:none;padding:0 clamp(16px,2vw,28px);display:flex;align-items:center}
+  .sw-strip{background:var(--char);color:#f4f2ee}
+  .sw-strip .wrap{gap:14px;min-height:46px}
+  .sw-brand{display:flex;align-items:center;min-height:24px;border-radius:6px}
+  .sw-brand img{height:24px;width:auto}
+  .sw-brand:focus-visible,.head-acts button:focus-visible{outline:2px solid #f4f2ee;outline-offset:3px}
+  .sw-tag{display:flex;align-items:center;height:18px;padding-left:13px;border-left:1px solid rgb(255 255 255 / .22);font:400 13px/1 var(--sw-text);color:rgb(244 242 238 / .78);white-space:nowrap}
   .sw-head .gap{flex:1}
-  .secure{display:inline-flex;align-items:center;gap:7px;font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--sage);background:var(--sage-soft);border:1px solid #d6dfcd;border-radius:999px;padding:7px 12px 7px 9px;white-space:nowrap}
-  .secure svg{width:13px;height:13px;flex:none}
-  .head-acts{display:flex;align-items:center;gap:6px}.head-acts:empty{display:none}
-  .head-acts button{display:inline-flex;align-items:center;gap:6px;font:600 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:0 13px;min-height:36px;cursor:pointer}
-  .head-acts button:hover{border-color:var(--ink)}
+  .secure{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:rgb(244 242 238 / .78);white-space:nowrap}
+  .secure svg{width:14px;height:14px;flex:none;color:#a9c39a}
+  .head-acts{display:flex;align-items:center;gap:2px;margin-left:6px}.head-acts:empty{display:none}
+  .head-acts button{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;font:500 14px/1 var(--sw-text);color:#f4f2ee;background:none;border:0;border-radius:8px;padding:0 10px;min-height:34px;cursor:pointer}
+  .head-acts button:hover{background:rgb(255 255 255 / .1)}
   .head-acts svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  /* whose portal: their logo on a small white tile and their name, then the links */
 
-  /* ---------- welcome ---------- */
-  .hero{position:relative;display:flex;align-items:center;gap:26px;padding:40px 0 30px;isolation:isolate}
-  .hero::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:100vw;transform:translateX(-50%);z-index:-1;pointer-events:none;
-     background:
-      linear-gradient(180deg,rgba(244,242,238,0) 50%,var(--paper)),
-      conic-gradient(from 210deg at 14% 0%,rgba(36,34,31,.03) 0 38deg,transparent 38deg 66deg,rgba(36,34,31,.02) 66deg 118deg,transparent 118deg),
-      conic-gradient(from 125deg at 86% 6%,rgba(217,83,30,.04) 0 34deg,transparent 34deg 78deg,rgba(36,34,31,.025) 78deg 124deg,transparent 124deg)}
-  .plate{flex:none;display:grid;place-items:center;width:150px;height:150px;background:var(--card);border-radius:22px;padding:18px;
-         box-shadow:0 0 0 1px var(--line),0 16px 34px -20px rgba(36,34,31,.35)}
-  .plate img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}
-  /* the Friends' logo is wide, so its plate is too (the logo reads at a real size) */
-  .plate.wide{width:250px;padding:14px 16px}
-  .kicker{display:flex;align-items:center;gap:10px;font:500 11.5px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
-  .kicker::after{content:"";width:28px;height:1px;background:currentColor;opacity:.5}
-  h1{font:700 clamp(28px,3.6vw,38px)/1.1 var(--slab);letter-spacing:-.005em;margin:0 0 8px;text-wrap:balance}
-  .lead{margin:0;color:var(--muted);max-width:540px;font-size:16px}
-  .trust{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--soft);font-size:13px}
-  .trust li{display:inline-flex;align-items:center;gap:6px}
-  .trust svg{width:14px;height:14px;color:var(--sage)}
-  .hero > div:nth-child(2){flex:1;min-width:0}
-
-  /* ---------- a few numbers from Google Analytics ---------- */
-  /* the website numbers: one wide strip, same width as the Edit mode card */
-  .stats{display:grid;grid-template-columns:minmax(190px,.9fr) 2.4fr;gap:10px 26px;align-items:center;background:var(--card);border-radius:18px;padding:18px 22px 12px;margin:0 0 16px;box-shadow:0 0 0 1px var(--line),0 10px 26px -20px rgba(36,34,31,.3)}
-  .stats[hidden]{display:none}
-  .stats p{margin:0}
-  .stats-k{font:500 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--sage)}
-  .stats-when{margin-top:5px!important;font-size:12.5px;color:var(--soft)}
-  .stats-sum{margin-top:10px!important;font-size:15px;line-height:1.4;color:var(--muted)}.stats-sum:empty{display:none}
-  .stats-sum b{color:var(--ink);font-weight:700;white-space:nowrap}.stats-sum b.out{color:var(--accent)}
-  .stats-nums{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
-  .stats-nums li{display:flex;flex-direction:column;align-items:flex-start;padding:2px 0 2px 18px;border-left:1px solid var(--line);min-width:0}
-  .stats-nums b{font:700 28px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
-  .stats-nums span{margin-top:6px;font-size:14px;font-weight:650;color:var(--ink);line-height:1.25}
-  .stats-nums i{font-style:normal;font-size:12px;color:var(--soft);line-height:1.35;margin-top:1px}
-  .stats-nums small{margin-top:6px;font-weight:600;font-size:12px;line-height:1.3;color:var(--soft)}
-  .stats-nums small:empty{display:none}
-  .stats-nums small.up{color:#3f7a3a}.stats-nums small.down{color:#b4361c}
-  .stats-f{grid-column:1/-1;padding-top:8px;border-top:1px dashed var(--line);font-size:11px;line-height:1.4;color:var(--soft);display:flex;justify-content:space-between;align-items:center;gap:8px}
-  .stats-f .ga{display:inline-flex;align-items:center;gap:7px}.stats-f .ga svg{width:13px;height:13px;flex:none}
-  .stats-f .sample{flex:none;font:500 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);border:1px solid var(--accent-soft);border-radius:999px;padding:3px 6px}
-
-  /* ---------- Edit mode: the main action, in the same calm white card as the boxes ---------- */
-  .edit{position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:14px 18px;align-items:center;color:var(--ink);border-radius:18px;padding:18px 18px 18px 20px;margin:0 0 36px;text-decoration:none;cursor:pointer;
-        background:var(--card);box-shadow:0 0 0 1px var(--line),0 10px 26px -18px rgba(36,34,31,.28);transition:box-shadow .18s}
-  .edit:hover{box-shadow:0 0 0 2px var(--accent),0 12px 26px -16px rgba(194,84,27,.4)}
-  .edit .ic{width:46px;height:46px;border-radius:13px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center}
-  .edit .ic svg{width:23px;height:23px}
-  .edit .k{font:500 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin:0 0 6px}
-  .edit b{display:block;font:700 20px/1.2 var(--slab)}
-  .edit em{font-style:normal}
-  .edit .t{color:var(--muted);font-size:14.5px;line-height:1.45;margin:4px 0 0}
-  .edit .go{position:relative;display:flex;justify-content:center;align-items:center;gap:8px;background:var(--accent);color:#fff;font-weight:650;font-size:15.5px;border-radius:11px;min-height:46px;padding:0 18px;white-space:nowrap;transition:background .15s}
-  .edit .go svg{width:18px;height:18px;transition:transform .2s}
-  .edit:hover .go{background:#a94816}.edit:hover .go svg{transform:translateX(3px)}
-  .edit:focus-visible{outline:3px solid var(--accent-hi);outline-offset:4px}
-  .edit[data-edit-mode="soon"]{box-shadow:0 0 0 1px var(--line)}
-  .edit[data-edit-mode="soon"] .go{background:var(--stone);color:var(--muted)}
-  .edit .soon,.edit[data-edit-mode="soon"] .ready{display:none}.edit[data-edit-mode="soon"] .soon{display:inline}
-  /* their website, framed, inside the Edit mode card (light and subtle) */
-  .edit.has-shot{grid-template-columns:minmax(0,1.05fr) 1fr;gap:22px;padding:16px 22px 16px 16px}
-  .shot{position:relative;border-radius:10px;overflow:hidden;background:var(--stone);box-shadow:0 0 0 1px var(--line),0 10px 24px -16px rgba(36,34,31,.4)}
-  .shot .bar{display:flex;align-items:center;gap:5px;height:24px;padding:0 9px;background:#f1ede7;border-bottom:1px solid var(--line)}
-  .shot .bar i{width:7px;height:7px;border-radius:50%;background:#d8d1c6}
-  .shot .bar span{margin-left:8px;flex:1;height:14px;border-radius:7px;background:#fff;font:500 9.5px/14px var(--mono);color:#7d766c;padding:0 8px;letter-spacing:.02em;overflow:hidden;white-space:nowrap}
-  .shot img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top}
-  .has-shot .side{display:flex;flex-direction:column;gap:14px;min-width:0}
-  .has-shot .live{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;font:500 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--sage);background:var(--sage-soft);border:1px solid #d6dfcd;border-radius:999px;padding:6px 10px}
-  .has-shot .live::before{content:"";width:7px;height:7px;border-radius:50%;background:#6f9a5c;box-shadow:0 0 0 3px rgba(111,154,92,.2)}
-  .has-shot .go{align-self:flex-start}
-  @media (max-width:760px){.edit.has-shot{grid-template-columns:1fr;padding:14px}.has-shot .go{align-self:stretch}}
+  /* ---------- Home: today's date, a welcome and one line on what needs them (site-notes.js fills both). The rest of
+     Home (.hm) is drawn and styled by site-notes.js, the same on every client's portal. ---------- */
+  .hm-top{padding:30px 0 0}
+  .hm-date{margin:0 0 8px;font:500 12.5px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+  .hm-date:empty{display:none}
+  h1{font:700 30px/1.15 var(--slab);letter-spacing:-.005em;margin:0 0 4px;text-wrap:balance}
+  .lead{margin:0;color:var(--muted);font-size:16px}
 
   /* ---------- Your requests: what they've asked for, and where each one stands (filled in by site-notes.js) ---------- */
-  .edit:has(+ .rq:not([hidden])){margin-bottom:16px}
-  .rq{background:var(--card);border-radius:18px;box-shadow:0 0 0 1px var(--line),0 10px 26px -20px rgba(36,34,31,.3);margin:0 0 36px;overflow:hidden}
-  .rq-hd{display:flex;gap:12px;align-items:baseline;justify-content:space-between;padding:18px 22px 12px}
-  .rq-hd h2{font:700 22px/1.2 var(--slab);margin:0}
-  .rq-hd p{margin:2px 0 0;color:var(--muted);font-size:14.5px}
-  .rq-all,.rq-no{font:650 14px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:none;border:0;padding:8px 0;cursor:pointer;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
-  .rq-all{color:var(--accent)}.rq-no{color:var(--muted);padding:8px 6px}
+  .rq{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .rq[hidden]{display:none}
+  .rq-no{font:600 14px/1.2 var(--sw-text);color:var(--muted);background:none;border:0;padding:8px 6px;cursor:pointer;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
   .rq-list{list-style:none;margin:0;padding:0}
+  .rq-list > li:first-child{border-top:0}
+  .rq-none{padding:16px 22px 18px;color:var(--muted);font-size:15px}
   .rq-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:start;padding:14px 22px;border-top:1px solid var(--line)}
   .rq-row > b{font-size:16px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
   .rq-m{grid-column:1;color:var(--muted);font-size:13.5px}
-  .rq-tag{display:inline-flex;align-items:center;gap:6px;font:500 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;border-radius:999px;padding:6px 10px;border:1px solid var(--line);color:var(--muted);background:var(--stone)}
+  .rq-tag{display:inline-flex;align-items:center;gap:6px;font:500 13px/1 var(--sw-text);white-space:nowrap;border-radius:999px;padding:6px 10px;border:1px solid var(--line);color:var(--muted);background:var(--stone)}
   .rq-tag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.8}
   .rq-tag.working{color:#a94816;background:var(--accent-soft);border-color:#f1d3c0}
   .rq-tag.done{color:#4d5e42;background:var(--sage-soft);border-color:#d6dfcd}
@@ -142,45 +92,42 @@
   .rq-q.open{justify-content:flex-start}
   .rq-q textarea{flex:1 1 100%;min-height:64px;resize:vertical;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
   .rq-q textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(194,84,27,.2)}
-  .rq-go{flex:none;min-height:40px;padding:0 16px;font:650 14px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;background:var(--accent);border:0;border-radius:10px;cursor:pointer}
+  .rq-go{flex:none;min-height:40px;padding:0 16px;font:650 14px/1 var(--sw-text);color:#fff;background:var(--accent);border:0;border-radius:10px;cursor:pointer}
   .rq-go:hover{background:#a94816}.rq-go[disabled]{opacity:.6;cursor:default}
   .rq-err{flex:1 1 100%;margin:0;color:#b4361c;font-size:14px}
   .rq button:focus-visible{outline:3px solid var(--accent-hi);outline-offset:2px}
-  @media (min-width:1800px){.rq-hd h2{font-size:24px}.rq-row > b{font-size:17px}}
-  @media (min-width:2400px){.rq-hd h2{font-size:27px}.rq-hd p,.rq-said,.rq-q{font-size:16px}.rq-row > b{font-size:18.5px}.rq-m{font-size:14.5px}.rq-tag{font-size:12px}.rq-go{font-size:15.5px;min-height:46px}}
-  @media (max-width:560px){.rq-hd{padding:16px 16px 10px}.rq-hd h2{font-size:20px}.rq-row{grid-template-columns:minmax(0,1fr);padding:14px 16px}.rq-row .rq-tag{grid-row:1;justify-self:start}.rq-q .rq-go{flex:1 1 100%;min-height:46px}.rq-q.open .rq-no{flex:1 1 100%}}
+  @media (min-width:1800px){.rq-row > b{font-size:17px}}
+  @media (min-width:2400px){.rq-said,.rq-q,.rq-none{font-size:16px}.rq-row > b{font-size:18.5px}.rq-m{font-size:14.5px}.rq-tag{font-size:14px}.rq-go{font-size:15.5px;min-height:46px}}
+  @media (max-width:560px){.rq-none{padding:14px 16px}.rq-row{grid-template-columns:minmax(0,1fr);padding:14px 16px}.rq-row .rq-tag{grid-row:1;justify-self:start}.rq-q .rq-go{flex:1 1 100%;min-height:46px}.rq-q.open .rq-no{flex:1 1 100%}}
 
-  /* ---------- tappable cards ---------- */
+  /* ---------- Your shop: its styles come with site-notes.js (PAGE_CSS), in this page's colors ---------- */
+
+  /* ---------- Website info: a box for each thing, with its button; a tap anywhere on the box does the same ---------- */
   .box{position:relative;background:var(--card);border-radius:16px;padding:16px 16px 16px 18px;cursor:pointer;
        box-shadow:0 0 0 1px var(--line),0 1px 0 rgba(36,34,31,.03);transition:box-shadow .18s,transform .18s}
   /* photos dragged from the computer onto a box (site-notes.js) */
   .box.swn-drop{box-shadow:0 0 0 3px var(--accent),0 16px 34px -16px rgba(194,84,27,.5);background:var(--accent-soft)}
-  .box.swn-drop::after{content:"Drop photos here";position:absolute;inset:0;display:grid;place-items:center;border-radius:inherit;background:rgba(251,238,230,.88);color:var(--accent);font:700 20px/1.2 var(--slab);pointer-events:none}
+  .box.swn-drop::after{content:"Drop photos here";position:absolute;inset:0;display:grid;place-items:center;border-radius:inherit;background:rgba(251,238,230,.88);color:var(--accent-text);font:700 20px/1.2 var(--slab);pointer-events:none}
   .box:hover{box-shadow:0 0 0 2px var(--accent),0 12px 26px -16px rgba(194,84,27,.45);transform:translateY(-1px)}
   .bh{display:flex;align-items:center;gap:12px}
-  .bh .ic{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent)}
+  .bh .ic{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-text)}
   .bh .ic svg{width:20px;height:20px}
   .bh .grow{flex:1;min-width:0}
   .box b{display:block;font-size:16.5px;line-height:1.3;font-weight:650}
   .bh span{display:block;color:var(--muted);font-size:14px;line-height:1.4;margin-top:1px}
-  .box .tap{flex:none;display:inline-flex;align-items:center;gap:5px;background:var(--accent-soft);color:var(--accent);font-weight:650;font-size:13.5px;padding:7px 12px;border-radius:999px;font-style:normal;white-space:nowrap;transition:background .15s,color .15s}
-  .box .tap svg{width:14px;height:14px}
-  .box:hover .tap{background:var(--accent);color:#fff}
-  .meet{margin:0 0 40px;padding:14px 14px 14px 18px}
-  .meet .ic{background:var(--sage-soft);color:var(--sage)}
-  .meet .tap{background:var(--sage-soft);color:var(--sage)}
-  .meet:hover{box-shadow:0 0 0 2px var(--sage),0 12px 26px -16px rgba(95,113,82,.5)}
-  .meet:hover .tap{background:var(--sage);color:#fff}
+  .box .tap{flex:none;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:1px solid #cfc8bd;border-radius:10px;background:var(--card);color:var(--ink);font:600 14px/1 var(--sw-text);white-space:nowrap;cursor:pointer;transition:background .15s,color .15s}
+  .box:hover .tap{border-color:var(--ink)}
+  .box .tap:focus-visible{outline:3px solid var(--accent-hi);outline-offset:2px}
 
-  .sec-h{font:700 24px/1.2 var(--slab);margin:0 0 4px}
-  .sub{margin:0 0 16px;color:var(--muted);font-size:15.5px;max-width:640px}
-  .boxes{display:grid;gap:12px;margin:0 0 40px;padding:0;list-style:none}
+  .boxes{display:grid;gap:12px;margin:0;padding:0;list-style:none}
   @media (min-width:700px){.boxes{grid-template-columns:1fr 1fr}.box.wide{grid-column:1/-1}}
 
   /* ---------- what's on the site now ---------- */
   .now{margin:14px 0 0;padding:12px 0 0;border-top:1px dashed var(--line)}
-  .now-k{display:flex;align-items:center;gap:6px;font:500 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--sage);margin:0 0 10px}
-  .now-k svg{width:12px;height:12px}
+  .now-k{display:flex;align-items:center;gap:6px;font:500 13.5px/1.3 var(--sw-text);color:var(--muted);margin:0 0 10px}
+  .now-dl{margin-left:auto;display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid var(--line);border-radius:999px;background:var(--card);font:600 12.5px/1 var(--sw-text);color:var(--ink);text-decoration:none}
+  .now-dl:hover{border-color:var(--ink)}.now-k .now-dl svg{width:14px;height:14px}
+  .now-k > svg{width:14px;height:14px;color:var(--sage)}
   .now.empty .now-k{color:var(--soft)}
   .now .none{margin:0;color:var(--soft);font-size:14px}
   .logo-now{display:grid;place-items:center;height:96px;border-radius:12px;padding:12px;
@@ -192,28 +139,22 @@
   .pics > img:hover{transform:scale(1.04);box-shadow:0 6px 16px -8px rgba(36,34,31,.5)}
   .pics .more{position:relative;overflow:hidden}
   .pics .more img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35;filter:grayscale(.3)}
-  .pics .more span{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:11.5px;line-height:1.2;font-weight:600;color:var(--ink);background:rgba(255,255,255,.55);padding:4px}
+  .pics .more span{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:12.5px;line-height:1.2;font-weight:600;color:var(--ink);background:rgba(255,255,255,.55);padding:4px}
   .pics .more b{display:block;font:700 22px/1 var(--slab);margin-bottom:2px}
   .facts{margin:0;display:grid;gap:7px}
   .facts div{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:baseline}
-  .facts dt{color:var(--soft);font-size:13px}
+  .facts dt{color:var(--soft);font-size:14px}
   .facts dd{margin:0;font-size:14.5px;line-height:1.45;overflow-wrap:anywhere}
   .facts dd.miss{color:var(--soft);font-style:italic}
   .facts .q{font-family:var(--slab);font-weight:600;font-size:16px}
   .soc{list-style:none;margin:0;padding:0;display:grid;gap:7px}
   .soc li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center;font-size:14.5px}
-  .soc li > span:first-child{color:var(--soft);font-size:13px}
+  .soc li > span:first-child{color:var(--soft);font-size:14px}
   .soc .on{display:inline-flex;align-items:center;gap:6px;min-width:0;overflow-wrap:anywhere}
   .soc .on svg{flex:none;width:15px;height:15px;color:var(--sage)}
   .soc .url{min-width:0;overflow-wrap:anywhere}
   .soc .off{display:inline-flex;align-items:center;gap:8px;min-width:0;color:var(--soft);padding-left:21px}
-  .soc .off em{flex:none;font:500 10px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;font-style:normal;color:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 7px}
-
-  /* ---------- private ---------- */
-  /* "private" reassurance: one quiet row */
-  .kept{list-style:none;margin:0 0 40px;padding:12px 18px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 26px;border:1px solid var(--line);border-radius:14px;font-size:13.5px;color:var(--muted)}
-  .kept li{display:flex;align-items:center;gap:7px}
-  .kept svg{flex:none;width:16px;height:16px;color:var(--sage)}
+  .soc .off em{flex:none;font:400 12.5px/1.5 var(--sw-text);font-style:normal;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 9px}
 
   /* ---------- footer ---------- */
   [data-site-notes-spacer]{background:var(--char)}
@@ -223,38 +164,36 @@
   .sw-foot .row img{height:34px;width:auto;display:block}
   .sw-foot .row .gap{flex:1}
   .sw-foot .contact{font-size:14.5px;margin:0}
-  .sw-foot .contact a{color:#fff;text-decoration:none;border-bottom:1px solid rgba(238,106,53,.7)}
+  .sw-foot .contact a{display:inline-block;line-height:23px;color:#fff;text-decoration:none;border-bottom:1px solid rgba(238,106,53,.7)}
   .sw-foot .contact a:hover{border-color:#ee6a35}
   .sw-foot .rule{height:1px;background:rgba(216,210,200,.16);margin:20px 0 14px}
-  .sw-foot .fine{display:flex;flex-wrap:wrap;gap:6px 20px;font:500 11.5px/1.6 var(--mono);letter-spacing:.06em;color:#a59d91}
-  .sw-foot .fine a{color:#d8d2c8;text-decoration:none}.sw-foot .fine a:hover{color:#fff;text-decoration:underline}
+  .sw-foot .fine{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;line-height:1.6;color:#a59d91}
+  .sw-foot .fine a{display:inline-block;line-height:24px;color:#d8d2c8;text-decoration:none}.sw-foot .fine a:hover{color:#fff;text-decoration:underline}
   .sw-foot .fine .lock{display:inline-flex;align-items:center;gap:6px}
-  .sw-foot .fine svg{width:12px;height:12px}
+  .sw-foot .fine svg{width:13px;height:13px}
 
-  @media (min-width:1800px){body{font-size:17px}.wrap{max-width:1000px}.hero{padding-top:52px}.plate{width:170px;height:170px}h1{font-size:42px}
-    .edit b{font-size:22px}.box b{font-size:17.5px}.sw-brand img{height:34px}.sec-h{font-size:27px}.facts dd,.soc li{font-size:15.5px}.logo-now{height:110px}.logo-now img{max-height:84px}}
-  @media (min-width:2400px){body{font-size:18.5px}.wrap{max-width:1120px}.sw-head .wrap,.sw-foot .wrap{max-width:1400px}.plate{width:190px;height:190px}h1{font-size:48px}.lead{font-size:18px}
-    .trust{font-size:14.5px}.edit b{font-size:25px}.edit .t{font-size:16px}.edit .go{font-size:17px;min-height:52px}.box b{font-size:19px}.bh span{font-size:15.5px}.box .tap{font-size:15px}
-    .bh .ic{width:44px;height:44px}.sec-h{font-size:30px}.sub{font-size:17px;max-width:720px}.now-k{font-size:11.5px}.facts dt,.soc li > span:first-child{font-size:14.5px}.facts dd,.soc li{font-size:17px}
-    .facts div,.soc li{grid-template-columns:110px 1fr}.logo-now{height:124px}.logo-now img{max-height:94px}.kept{font-size:15px}.sw-brand img{height:38px}}
-  @media (min-width:561px) and (max-width:899px){.stats{grid-template-columns:1fr}}
+  @media (min-width:1800px){body{font-size:17px}.wrap{max-width:1040px}h1{font-size:33px}
+    .box b{font-size:17.5px}.sw-brand img{height:26px}.facts dd,.soc li{font-size:15.5px}.logo-now{height:110px}.logo-now img{max-height:84px}}
+  @media (min-width:2400px){body{font-size:18.5px}.wrap{max-width:1160px}.sw-foot .wrap{max-width:1400px}h1{font-size:37px}.lead{font-size:18px}
+    .box b{font-size:19px}.bh span{font-size:15.5px}.box .tap{font-size:15px}
+    .bh .ic{width:44px;height:44px}.now-k{font-size:15px}.facts dt,.soc li > span:first-child{font-size:14.5px}.facts dd,.soc li{font-size:17px}
+    .facts div,.soc li{grid-template-columns:110px 1fr}.logo-now{height:124px}.logo-now img{max-height:94px}.sw-brand img{height:28px}}
   @media (max-width:699px){
     .pics{grid-template-columns:repeat(3,1fr)}
   }
   @media (max-width:560px){
-    .sw-head .wrap{min-height:54px}.sw-brand img{height:26px}.secure{padding:6px 9px 6px 8px;font-size:10px;letter-spacing:.08em}
-    .hero{flex-direction:column;text-align:center;gap:16px;padding:26px 0 22px}.stats{grid-template-columns:1fr;padding:16px 16px 10px}.stats-nums{grid-template-columns:1fr}.stats-nums li{display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:12px;align-items:baseline;border-left:0;border-top:1px solid var(--line);padding:10px 0}.stats-nums b{grid-row:span 2;font-size:26px}.stats-nums span{margin-top:0}.stats-nums small{margin-top:2px}.stats-nums i{display:none}.plate{width:116px;height:116px;padding:14px;border-radius:18px}.plate.wide{width:min(280px,100%);height:110px;padding:12px 16px}
-    .kicker{justify-content:center}.kicker::before{content:"";width:28px;height:1px;background:currentColor;opacity:.5}
-    h1{font-size:27px}.lead{font-size:15.5px}.trust{justify-content:center;font-size:12.5px;gap:4px 12px}
-    .edit{grid-template-columns:auto 1fr;padding:16px;gap:12px 14px}.edit .ic{width:40px;height:40px;border-radius:11px}.edit .ic svg{width:20px;height:20px}
-    .edit b{font-size:18px}.edit .go{grid-column:1/-1;min-height:50px;font-size:16px}
-    .meet{flex-wrap:wrap}
-    .sec-h{font-size:22px}.box{padding:14px}.bh{gap:10px}.box .tap{font-size:12.5px;padding:6px 10px}
+    .sw-strip .wrap{min-height:44px;gap:10px}.sw-brand img{height:22px}
+    h1{font-size:23px}.lead{font-size:15px}
+    .box{padding:14px}.bh{gap:10px}.box .tap{padding:0 12px}
     .facts div,.soc li{grid-template-columns:84px 1fr}
     .soc{gap:10px}.soc li{grid-template-columns:1fr;gap:1px}.soc .off{flex-wrap:wrap;row-gap:4px}
-    .kept{padding:12px 14px;justify-content:flex-start;flex-direction:column;align-items:flex-start;gap:8px}
   }
-  @media (max-width:560px){.secure:has(~ .head-acts:not(:empty)){display:none}.head-acts button{padding:0 11px}}
+  @media (max-width:860px){.secure:has(~ .head-acts:not(:empty)){display:none}}
+  @media (max-width:560px){.head-acts button{padding:0 9px}}
+  @media (max-width:640px){.sw-tag:has(~ .head-acts:not(:empty)){display:none}}
+  @media (max-width:420px){.sw-tag{display:none}}
+  @media (max-width:440px){.head-acts svg{display:none}}
+  @media (max-width:359px){.wrap{padding:0 12px}.head-acts{margin-left:0}.head-acts button{padding:0 5px}}
   @media (max-width:360px){.secure .w{display:none}}
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
   .flat{line-height:0}.nojs{padding:24px}
@@ -262,108 +201,105 @@
 </head>
 <body>
 <header class="sw-head" data-keep>
-  <div class="wrap">
-    <a class="sw-brand" href="https://straywolftech.com" rel="noopener"><img src="brand/stray-wolf-logo-color.svg" alt="Stray Wolf Technology" width="128" height="30"></a>
-    <span class="gap"></span>
-    <span class="secure"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Private <span class="w">and secure</span></span>
-    <!-- Help and Log out go here once they're logged in (site-notes.js fills it in) -->
-    <span class="head-acts" data-portal-actions></span>
+  <!-- The Stray Wolf strip: who runs the portal, that it is private, and (once they're logged in) Help and Log out -->
+  <div class="sw-strip">
+    <div class="wrap">
+      <a class="sw-brand" href="https://straywolftech.com" rel="noopener" title="Stray Wolf Technology runs this portal for you"><img src="brand/stray-wolf-logo-reverse.svg" alt="Stray Wolf Technology" width="102" height="24"></a>
+      <span class="sw-tag">Client Portal</span>
+      <span class="gap"></span>
+      <span class="secure" title="Only you can open this page, with your password. Nothing here is public."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Private <span class="w">and secure</span></span></span>
+      <!-- Let's talk, Help and Log out go here (site-notes.js fills it in). data-booking-url is Stray Wolf's booking
+           page, which Let's talk opens in a new tab; empty = no Let's talk. -->
+      <span class="head-acts" data-portal-actions data-booking-url="https://calendar.app.google/XseK2nweRYW1hea37"></span>
+    </div>
   </div>
 </header>
 
+<!-- The side menu (site-notes.js fills it in after login): their logo and name, Edit my website, a link to each page
+     below with its count, and Let's talk at its foot. data-edit-href is where Edit my website opens their site. -->
+<div class="sw-shell">
+<nav class="sw-rail" data-portal-nav data-rail data-edit-href="../" hidden aria-label="Your portal"></nav>
 <main class="wrap">
-  <section class="hero" data-area="Welcome">
-    <div class="plate wide"><img src="../images/logo.png" alt="Friends of The Colony Public Library logo"></div>
-    <div>
-      <p class="kicker">Client Portal</p>
-      <h1>Welcome, Friends of The Colony Public Library.</h1>
-      <p class="lead">Send what's needed, ask for changes to your website, and set up a time to talk, all in one place.</p>
+  <!-- The portal is cut into pages: each <section id data-page="its name"> below is one, and the first is Home. Only one
+       shows at a time; site-notes.js draws the side menu, the phone's bar and the link back to Home, and leaves
+       out Messages or Shop for a client who has none (see "The pages of their portal" in site-notes.js). -->
+
+  <!-- Home: a welcome, then a few numbers, what needs them and a short look at each page (site-notes.js draws it) -->
+  <section id="home" data-page="Home">
+    <div class="hm-top" data-area="Welcome">
+      <p class="hm-date" data-home-date></p>
+      <h1>Welcome back.</h1>
+      <p class="lead" data-home-say></p>
     </div>
+
+    <!-- Home, drawn by site-notes.js after login, the same on every client's portal: the numbers (Google Analytics,
+         when this site has it; the demo shows sample ones), Needs you, then Your website, Requests, Messages and
+         Shop, each with a link to its page. data-site-shot is the picture of the homepage for the Your website
+         card (update the file when the homepage changes), data-site-href where it opens, data-site-name the
+         address shown on it. -->
+    <div class="hm" data-home data-site-shot="brand/site-preview.jpg" data-site-href="../" data-site-name="fotcpl.org"></div>
   </section>
 
-  <!-- A few numbers from Google Analytics, in one wide strip under the welcome. Hidden until the notes
-       service sends real ones (site-notes.js asks /api/stats after login); the demo shows sample numbers. -->
-  <aside class="stats" data-stats hidden aria-label="Your website, last 28 days">
-    <div class="stats-head">
-      <p class="stats-k">Your website</p>
-      <p class="stats-when" data-stat="range">Last 28 days</p>
-      <p class="stats-sum" data-stat="summary"></p>
-    </div>
-    <ul class="stats-nums">
-      <li><b data-stat="visitors">–</b><span>Visitors</span><i>Different people who opened your website</i><small data-chg="visitors"></small></li>
-      <li><b data-stat="calls">–</b><span>Phone calls</span><i>Tapped your number on the website</i><small data-chg="calls"></small></li>
-      <li><b data-stat="leads">–</b><span>Form requests</span><i>Filled in and sent your form</i><small data-chg="leads"></small></li>
+  <!-- Messages: what people send with the form on the website, for a client whose form sends to the notes service.
+       No page while the form is off; site-notes.js asks /api/my-form after login and builds the list. -->
+  <section id="messages" data-page="Messages" data-page-about="From the form on your website" hidden>
+    <div class="pp-h"><div><h1>Messages from your website</h1><p data-form-count>What people send with the form on your website. Each one is also emailed to you.</p></div></div>
+    <div class="fp" data-form-portal hidden></div>
+  </section>
+
+  <!-- Website info: what the website says today, a box for each thing. Library hours open their editor (data-info,
+       saved live); contact info, social pages, the logo and photos go to Stray Wolf as a request. -->
+  <section id="info" data-page="Website info" data-page-short="Info" data-page-about="Library hours, contact info, social pages, logo and photos" hidden>
+    <div class="pp-h"><div><h1>Your website info</h1><p>What your website says today.</p></div></div>
+    <ul class="boxes">
+      <li class="box" id="hours" data-info="hours" data-info-typed="13:00-17:00,closed,10:00-20:00,10:00-20:00,10:00-20:00,10:00-17:00,10:00-17:00" data-note-box data-area="Library hours" data-note-fields="Tuesday to Thursday|Friday and Saturday|Sunday|Monday|A holiday or a day off" data-note-now="Tuesday to Thursday=10 a.m. to 8 p.m.|Friday and Saturday=10 a.m. to 5 p.m.|Sunday=1 to 5 p.m.|Monday=Closed" data-note-ask="These are the library hours on your website. Change any that are different now.">
+        <div class="bh"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div class="grow"><b>Library hours</b><span>When the library is open, and holiday closings.</span></div><button class="tap" type="button">Edit</button></div>
+        <div class="now">
+          <p class="now-k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>On your site now</p>
+          <dl class="facts"><div><dt>Tuesday to Thursday</dt><dd>10 a.m. to 8 p.m.</dd></div><div><dt>Friday and Saturday</dt><dd>10 a.m. to 5 p.m.</dd></div><div><dt>Sunday</dt><dd>1 to 5 p.m.</dd></div><div><dt>Monday</dt><dd>Closed</dd></div></dl>
+        </div>
+      </li>
+      <li class="box" id="contact" data-note-box data-area="Contact info" data-note-fields="Email|President|Find us|Library phone" data-note-now="Email=info@fotcpl.org|President=president@fotcpl.org|Find us=The Colony Public Library, 6800 Main St., The Colony, TX 75056|Library phone=972-625-1900" data-note-ask="Here&#x27;s what&#x27;s on your site. Change anything that&#x27;s new or wrong.">
+        <div class="bh"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></div><div class="grow"><b>Contact info</b><span>How people reach you.</span></div><button class="tap" type="button">Add or change</button></div>
+        <div class="now">
+          <p class="now-k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>On your site now</p>
+          <dl class="facts"><div><dt>Email</dt><dd>info@fotcpl.org</dd></div><div><dt>President</dt><dd>president@fotcpl.org</dd></div><div><dt>Find us</dt><dd>The Colony Public Library, 6800 Main St., The Colony, TX 75056</dd></div><div><dt>Library phone</dt><dd>972-625-1900</dd></div></dl>
+        </div>
+      </li>
+      <li class="box" id="social" data-note-box data-area="Your social pages" data-note-fields="Facebook|Instagram|LinkedIn|Google" data-note-now="Facebook=facebook.com/FOTCPL|Instagram=instagram.com/fotcpl" data-note-ask="Fix a link that&#x27;s wrong is wrong, or paste a link for a page you have.">
+        <div class="bh"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg></div><div class="grow"><b>Your social pages</b><span>Just the ones you have.</span></div><button class="tap" type="button">Add or change</button></div>
+        <div class="now">
+          <p class="now-k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>On your site now</p>
+          <ul class="soc"><li><span data-brand="facebook">Facebook</span><span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="url">facebook.com/FOTCPL</span></span></li><li><span data-brand="instagram">Instagram</span><span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="url">instagram.com/fotcpl</span></span></li><li><span data-brand="linkedin">LinkedIn</span><span class="off"><span class="url">linkedin.com/company/yourname</span><em>Example</em></span></li><li><span data-brand="google">Google</span><span class="off"><span class="url">maps.app.goo.gl/yourplace</span><em>Example</em></span></li></ul>
+        </div>
+      </li>
+      <li class="box" id="logo" data-note-title="Send a new logo" data-note-box data-note-photos data-area="Logo" data-note-ask="Add your logo below. Anything I should know about it?" data-note-hint="For example: This is the newest one. Use the round version.">
+        <div class="bh"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></div><div class="grow"><b>Your logo</b><span>Have a newer one?</span></div><button class="tap" type="button">Add or change</button></div>
+        <div class="now">
+          <p class="now-k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>On your site now</p>
+          <div class="logo-now"><img src="../images/logo.png" alt="Friends of The Colony Public Library logo on the website"></div>
+        </div>
+      </li>
+      <li class="box wide" id="your-photos" data-note-box data-photos-page data-note-photos data-area="Photos" data-note-ask="Add new photos below. Want a photo on your site swapped out? Tell me which one." data-note-hint="For example: Swap the story time photo for this one.">
+        <div class="bh"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></div><div class="grow"><b>Photos</b><span>Your events, your library, your volunteers.</span></div><button class="tap" type="button">Open</button></div>
+        <div class="now">
+          <p class="now-k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>On your site now</p>
+          <div class="pics"><img src="../images/photos/story-time-400.jpg" data-big="../images/photos/story-time-1200.jpg" alt="Children at story time" title="Tap to see it bigger" loading="lazy" decoding="async"><img src="../images/photos/crafts-400.jpg" data-big="../images/photos/crafts-1200.jpg" alt="Crafts at the library" title="Tap to see it bigger" loading="lazy" decoding="async"><img src="../images/photos/little-free-library-400.jpg" data-big="../images/photos/little-free-library-1200.jpg" alt="A Little Free Library" title="Tap to see it bigger" loading="lazy" decoding="async"><img src="../images/photos/childrens-program-400.jpg" data-big="../images/photos/childrens-program-1200.jpg" alt="A children&#x27;s program" title="Tap to see it bigger" loading="lazy" decoding="async"><img src="../images/photos/technology-400.jpg" data-big="../images/photos/technology-1200.jpg" alt="Technology at the library" title="Tap to see it bigger" loading="lazy" decoding="async"><span class="more"><img src="../images/photos/outdoor-family-event-400.jpg" alt="" loading="lazy" decoding="async"><span><b>See all</b>your photos</span></span></div>
+        </div>
+      </li>
     </ul>
-    <p class="stats-f"><span class="ga"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="16" y="2" width="6" height="20" rx="3" fill="#F9AB00"/><rect x="9" y="9" width="6" height="13" rx="3" fill="#E37400"/><circle cx="4.5" cy="18.5" r="3.5" fill="#E37400"/></svg><span data-stat="note">From Google Analytics</span></span></p>
-  </aside>
-
-  <a class="edit has-shot" href="../" data-edit-mode="../">
-    <div class="shot" aria-hidden="true"><div class="bar"><i></i><i></i><i></i><span>jsglisson3.github.io/FOTCL</span></div><img src="brand/site-preview.jpg" alt="" width="960" height="600"></div>
-    <div class="side">
-      <span class="live">Your website is live</span>
-      <div>
-        <p class="k">Edit mode</p>
-        <b>Want something changed?</b>
-        <p class="t">Open your website, tap the part you mean, and say what you'd like. Nothing changes until the update is made.</p>
-      </div>
-      <div class="go">Open Edit mode<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></div>
-    </div>
-  </a>
-
-  <!-- Your requests: what they've asked for and where each one stands, under the Edit mode card. Hidden until
-       the notes service sends at least one (site-notes.js asks /api/my-requests after login and builds the rows).
-       The status is the one Stray Wolf picks in the admin; a question gets an Answer button. -->
-  <section class="rq" data-requests hidden aria-labelledby="rq-h">
-    <div class="rq-hd"><div><h2 id="rq-h">Your requests</h2><p>What you've asked for, and where each one stands.</p></div><button class="rq-all" type="button" data-requests-all hidden></button></div>
-    <ul class="rq-list" data-requests-list></ul>
   </section>
 
-  <h2 class="sec-h">What's on your site now</h2>
-  <p class="sub">Here's what your website shows today. Tap a box to add something new or fix anything that's wrong, then tap <b>Send to Stray Wolf</b> at the bottom.</p>
-  <ul class="boxes">
-    <li class="box" data-note-box data-note-photos data-area="Logo" data-note-ask="Add your logo below. Anything I should know about it?" data-note-hint="For example: This is the newest one. Use the round version.">
-      <div class="bh"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/></svg></div><div class="grow"><b>Your logo</b><span>Have a newer one?</span></div><em class="tap">Add or change</em></div>
-      <div class="now">
-        <p class="now-k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>On your site now</p>
-        <div class="logo-now"><img src="../images/logo.png" alt="Friends of The Colony Public Library logo on the website"></div>
-      </div>
-    </li>
-    <li class="box" data-note-box data-area="Contact info" data-note-fields="Email|President|Find us|Library phone" data-note-now="Email=info@fotcpl.org|President=president@fotcpl.org|Find us=The Colony Public Library, 6800 Main St., The Colony, TX 75056|Library phone=972-625-1900" data-note-ask="Here&#x27;s what&#x27;s on your site. Tap Change on anything that&#x27;s new or wrong.">
-      <div class="bh"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></div><div class="grow"><b>Contact info</b><span>How people reach you.</span></div><em class="tap">Add or change</em></div>
-      <div class="now">
-        <p class="now-k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>On your site now</p>
-        <dl class="facts"><div><dt>Email</dt><dd>info@fotcpl.org</dd></div><div><dt>President</dt><dd>president@fotcpl.org</dd></div><div><dt>Find us</dt><dd>The Colony Public Library, 6800 Main St., The Colony, TX 75056</dd></div><div><dt>Library phone</dt><dd>972-625-1900</dd></div></dl>
-      </div>
-    </li>
-    <li class="box wide" data-note-box data-photos-page data-note-photos data-area="Photos" data-note-ask="Add new photos below. Want a photo on your site swapped out? Tell me which one." data-note-hint="For example: Swap the story time photo for this one.">
-      <div class="bh"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></div><div class="grow"><b>Photos</b><span>Your events, your library, your volunteers.</span></div><em class="tap">Open</em></div>
-      <div class="now">
-        <p class="now-k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>On your site now</p>
-        <div class="pics"><img src="../images/photos/story-time-400.jpg" data-big="../images/photos/story-time-1200.jpg" alt="Children at story time" title="Tap to see it bigger" loading="lazy" decoding="async"><img src="../images/photos/crafts-400.jpg" data-big="../images/photos/crafts-1200.jpg" alt="Crafts at the library" title="Tap to see it bigger" loading="lazy" decoding="async"><img src="../images/photos/little-free-library-400.jpg" data-big="../images/photos/little-free-library-1200.jpg" alt="A Little Free Library" title="Tap to see it bigger" loading="lazy" decoding="async"><img src="../images/photos/childrens-program-400.jpg" data-big="../images/photos/childrens-program-1200.jpg" alt="A children&#x27;s program" title="Tap to see it bigger" loading="lazy" decoding="async"><img src="../images/photos/technology-400.jpg" data-big="../images/photos/technology-1200.jpg" alt="Technology at the library" title="Tap to see it bigger" loading="lazy" decoding="async"><span class="more"><img src="../images/photos/outdoor-family-event-400.jpg" alt="" loading="lazy" decoding="async"><span><b>See all</b>your photos</span></span></div>
-      </div>
-    </li>
-    <li class="box wide" data-note-box data-area="Your social pages" data-note-fields="Facebook|Instagram|LinkedIn|Google" data-note-now="Facebook=facebook.com/FOTCPL|Instagram=instagram.com/fotcpl" data-note-ask="Tap Change if a link is wrong, or paste a link for a page you have.">
-      <div class="bh"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg></div><div class="grow"><b>Your social pages</b><span>Just the ones you have.</span></div><em class="tap">Add or change</em></div>
-      <div class="now">
-        <p class="now-k"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>On your site now</p>
-        <ul class="soc"><li><span>Facebook</span><span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="url">facebook.com/FOTCPL</span></span></li><li><span>Instagram</span><span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span class="url">instagram.com/fotcpl</span></span></li><li><span>LinkedIn</span><span class="off"><span class="url">linkedin.com/company/yourname</span><em>Example</em></span></li><li><span>Google</span><span class="off"><span class="url">maps.app.goo.gl/yourplace</span><em>Example</em></span></li></ul>
-      </div>
-    </li>
-  </ul>
+  <!-- Requests: what they've asked Stray Wolf for and where each one stands (site-notes.js asks /api/my-requests
+       after login and builds the rows). The status is the one Stray Wolf picks in the admin; a question gets an
+       Answer button. -->
+  <section id="requests" data-page="Requests" data-page-about="What you've asked Stray Wolf for" hidden>
+    <div class="pp-h"><div><h1>Your requests</h1><p>What you've asked Stray Wolf for, and where each one stands.</p></div><button class="pp-link" type="button" data-requests-all hidden></button></div>
+    <div class="rq" data-requests hidden><ul class="rq-list" data-requests-list></ul></div>
+  </section>
 
-  <!-- Let's talk opens Stray Wolf's Google Calendar booking page (data-booking-url) in a new tab.
-       Empty data-booking-url = it goes back to a note with times that work. -->
-  <div class="meet box" data-note-box data-booking-url="https://calendar.app.google/XseK2nweRYW1hea37" data-area="Meeting request" data-note-fields="Days that work for you=For example: Tuesday or Thursday|Best time of day=For example: mornings, or after 3|Phone, video or in person?=For example: a phone call is easiest" data-note-ask="When can we talk? I'll set it up and confirm with you.">
-    <div class="bh"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/><path d="M8.5 15l2.2 2.2 4.8-4.8"/></svg></div><div class="grow"><b>Let's talk</b><span>Pick a time that works for you, for a call or a meeting.</span></div><em class="tap">Pick a time</em></div>
-  </div>
-
-  <ul class="kept" aria-label="Your portal is private">
-    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Only with your password</li>
-    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Sent only to Stray Wolf</li>
-    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Your visitors never see it</li>
-  </ul>
-  <!-- Every photo on the site's pages, for the Photos page ("On your site now"). data-on = the pages it's on.
-       Update it when photos on the site change. -->
+  <!-- Every photo on the site's pages, for the Photos page ("On your site now"). Update it when photos
+       are added or moved. data-on = the pages a photo is on. -->
   <template data-site-photos>
     <img src="../images/photos/crafts-400.jpg" data-big="../images/photos/crafts-1200.jpg" alt="A smiling boy at a craft table in the library" data-on="Homepage|Gallery page">
     <img src="../images/photos/story-time-400.jpg" data-big="../images/photos/story-time-1200.jpg" alt="Children at story time with a costumed character" data-on="Homepage|Gallery page">
@@ -374,11 +310,12 @@
     <img src="../images/photos/hands-on-learning-400.jpg" data-big="../images/photos/hands-on-learning-1200.jpg" alt="A volunteer helping children with a hands-on activity" data-on="About page|Gallery page">
     <img src="../images/photos/childrens-program-400.jpg" data-big="../images/photos/childrens-program-1200.jpg" alt="Two presenters in a brightly decorated children&#x27;s room" data-on="About page|Gallery page">
     <img src="../images/photos/excellence-award-2019-400.jpg" data-big="../images/photos/excellence-award-2019-1200.jpg" alt="A group holding an award in front of a City of The Colony sign" data-on="About page|Gallery page">
-    <img src="../images/photos/books-on-display-400.jpg" data-big="../images/photos/books-on-display-1200.jpg" alt="Colorful children&#x27;s books displayed on shelves" data-on="About page|Gallery page">
+    <img src="../images/photos/books-on-display-400.jpg" data-big="../images/photos/books-on-display-1200.jpg" alt="Colorful children&#x27;s books displayed on shelves" data-on="About page|Events page|Gallery page">
     <img src="../images/photos/historical-marker-400.jpg" data-big="../images/photos/historical-marker-1200.jpg" alt="A group gathered beside a historical marker" data-on="About page|Gallery page">
     <img src="../images/photos/outdoor-family-event-400.jpg" data-big="../images/photos/outdoor-family-event-1200.jpg" alt="Families visiting animals at an outdoor event" data-on="Gallery page">
   </template>
 </main>
+</div>
 
 <footer class="sw-foot" data-keep>
   <div class="wrap">
@@ -389,7 +326,7 @@
     </div>
     <div class="rule"></div>
     <div class="fine">
-      <span class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Private page for Friends of The Colony Public Library</span>
+      <span class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Private page for Friends of The Colony Public Library. Only your password opens it.</span>
       <a href="https://straywolftech.com/privacy.html" rel="noopener">Privacy</a>
       <a href="https://straywolftech.com/terms.html" rel="noopener">Terms</a>
       <span>© 2026 Stray Wolf Technology</span>

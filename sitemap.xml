@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- List of pages for search engines. Assumes the site will live at fotcpl.org. -->
+<!-- List of pages for search engines. Assumes the site will live at fotcpl.org.
+     Addresses have no ".html" because Cloudflare Pages serves each page there.
+     When you change a page, set its lastmod to that day (year-month-day). -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://fotcpl.org/</loc></url>
-  <url><loc>https://fotcpl.org/about.html</loc></url>
-  <url><loc>https://fotcpl.org/join.html</loc></url>
-  <url><loc>https://fotcpl.org/newsletters.html</loc></url>
-  <url><loc>https://fotcpl.org/events.html</loc></url>
-  <url><loc>https://fotcpl.org/gallery.html</loc></url>
-  <url><loc>https://fotcpl.org/contact.html</loc></url>
-  <url><loc>https://fotcpl.org/privacy.html</loc></url>
-  <url><loc>https://fotcpl.org/accessibility.html</loc></url>
+  <url><loc>https://fotcpl.org/</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://fotcpl.org/about</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://fotcpl.org/join</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://fotcpl.org/newsletters</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://fotcpl.org/events</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://fotcpl.org/gallery</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://fotcpl.org/contact</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://fotcpl.org/privacy</loc><lastmod>2026-12-01</lastmod></url>
+  <url><loc>https://fotcpl.org/accessibility</loc><lastmod>2026-12-01</lastmod></url>
 </urlset>

@@ -33,7 +33,7 @@ $photos = [ordered]@{
 
 $logos = [ordered]@{
     "the-colony-public-library.png" = "the%20colony%20public%20library.png"
-    "the-colony-chamber.png"        = "the%20colony%20chamber.png"
+    "the-colony-chamber.jpg"        = "the%20colony%20chamber.png"
     "visit-the-colony.png"          = "visit%20the%20colony%20texas.png"
     "north-texas-giving-day.png"    = "NTX%20Giving%20Day%20Logo.png"
     "grandscape.png"                = "grandscape-logo.png"

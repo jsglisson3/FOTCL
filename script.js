@@ -5,188 +5,139 @@
 // =========================================================
 
 // ===== Library hours =====
-// Used by the "Open now" notes on the home and contact pages.
-// 0 is Sunday, 1 is Monday and so on. Times use a 24-hour clock
-// (20 means 8 p.m.), and null means closed.
-// If the library changes its hours, update them here AND in the
-// hours list on contact.html.
-const LIBRARY_HOURS = {
-    0: [13, 17],   // Sunday, 1 to 5 p.m.
-    1: null,       // Monday, closed
-    2: [10, 20],   // Tuesday, 10 a.m. to 8 p.m.
-    3: [10, 20],   // Wednesday
-    4: [10, 20],   // Thursday
-    5: [10, 17],   // Friday, 10 a.m. to 5 p.m.
-    6: [10, 17],   // Saturday
-};
+// The library's weekly hours, used by the "Open now" notes (home, events
+// and contact pages) and the hours list on the contact page.
+// This is the ONE place to change them by hand. Once the hours are saved
+// as the Friends' Business info in Stray Wolf Admin (or the Friends' Client
+// Portal), info.js brings those in, along with holidays and special
+// closures, and they replace these within a minute of being saved.
+// Sunday first. Times use a 24-hour clock ("20:00" is 8 p.m.), and null
+// means closed.
+const LIBRARY_HOURS = [
+    { open: "13:00", close: "17:00" },   // Sunday, 1 to 5 p.m.
+    null,                                // Monday, closed
+    { open: "10:00", close: "20:00" },   // Tuesday, 10 a.m. to 8 p.m.
+    { open: "10:00", close: "20:00" },   // Wednesday
+    { open: "10:00", close: "20:00" },   // Thursday
+    { open: "10:00", close: "17:00" },   // Friday, 10 a.m. to 5 p.m.
+    { open: "10:00", close: "17:00" },   // Saturday
+];
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const WEEK_ORDER = [2, 3, 4, 5, 6, 0, 1];   // how the list reads: the library's week starts Tuesday
 
-// ===== Phone menu =====
-// Clicking "Menu" opens and closes the navigation on small screens.
-const header = document.querySelector(".site-header");
-const menuButton = document.querySelector(".menu-toggle");
-const nav = document.querySelector(".main-nav");
-
-function setMenu(open) {
-    header.classList.toggle("menu-open", open);
-    menuButton.setAttribute("aria-expanded", open); // tells screen readers if it's open
-}
-
-menuButton.addEventListener("click", () => {
-    const isOpen = menuButton.getAttribute("aria-expanded") === "true";
-    setMenu(!isOpen);
-});
-
-// Close the menu after picking a link
-nav.addEventListener("click", (event) => {
-    if (event.target.closest("a")) {
-        setMenu(false);
-    }
-});
-
-// Close the menu with the Escape key. If you were on one of the menu's
-// links, you land back on the Menu button instead of losing your place.
-document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && header.classList.contains("menu-open")) {
-        const wasInMenu = nav.contains(document.activeElement);
-        setMenu(false);
-        if (wasInMenu) menuButton.focus();
-    }
-});
-
-// ===== Header shadow =====
-// Adds a soft shadow once you scroll down, so the header lifts off the page.
-// An invisible marker sits at the very top of the page; when it scrolls out
-// of view, the shadow turns on. (Only the shadow changes, never the header's
-// size, so the page never jumps.)
-const topMarker = document.createElement("div");
-topMarker.setAttribute("aria-hidden", "true");
-topMarker.style.cssText = "position:absolute;top:0;left:0;width:1px;height:1px;";
-document.body.prepend(topMarker);
-
-new IntersectionObserver(([entry]) => {
-    header.classList.toggle("is-scrolled", !entry.isIntersecting);
-}).observe(topMarker);
-
-// ===== Little pop-up messages =====
-// One message area for the whole page. role="status" means screen
-// readers read out whatever appears in it.
-const toastBox = document.createElement("div");
-toastBox.className = "toast";
-toastBox.setAttribute("role", "status");
-document.body.append(toastBox);
-let toastTimer;
-
-function showToast(message) {
-    clearTimeout(toastTimer);
-    toastBox.textContent = "";   // clearing first means a repeat message is read again
-    setTimeout(() => {
-        toastBox.textContent = message;
-        toastBox.classList.add("show");
-        toastTimer = setTimeout(() => toastBox.classList.remove("show"), 2600);
-    }, 60);
-}
-
-// ===== Copy buttons =====
-// Copies an email address, or Kroger's NE251 number, with one click.
-async function copyText(text) {
-    try {
-        await navigator.clipboard.writeText(text);
-        return true;
-    } catch {
-        // Older browsers: copy from a hidden text box instead
-        const box = document.createElement("textarea");
-        box.value = text;
-        box.setAttribute("readonly", "");
-        box.style.cssText = "position:fixed;top:0;left:0;opacity:0;";
-        document.body.append(box);
-        box.select();
-        let copied = false;
-        try {
-            copied = document.execCommand("copy");
-        } catch {
-            copied = false;
-        }
-        box.remove();
-        return copied;
-    }
-}
-
-document.querySelectorAll(".copy-btn").forEach((button) => {
-    const label = button.querySelector(".copy-text");
-    let resetTimer;
-
-    button.addEventListener("click", async () => {
-        const value = button.dataset.copy;
-        const copied = await copyText(value);
-        button.focus();   // keeps keyboard users in the same spot
-
-        if (copied) {
-            button.classList.add("copied");
-            label.textContent = "Copied";
-            showToast(`Copied ${value}`);
-            clearTimeout(resetTimer);
-            resetTimer = setTimeout(() => {
-                button.classList.remove("copied");
-                label.textContent = "Copy";
-            }, 2000);
-        } else {
-            showToast("Sorry, that didn't copy. You can select the text and copy it instead.");
-        }
-    });
-});
-
-// ===== "Open now" notes =====
-// Works out whether the library is open right now, using the time in
-// The Colony (Central time), wherever the visitor happens to be.
-function libraryTimeNow() {
-    const parts = new Intl.DateTimeFormat("en-US", {
+// Right now in The Colony (Central time), wherever the visitor happens to be:
+// { date: "2026-11-26", day: 4, minutes: 615 }
+function libraryNow() {
+    const parts = new Intl.DateTimeFormat("en-CA", {
         timeZone: "America/Chicago",
-        weekday: "short",
-        hour: "numeric",
-        minute: "numeric",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
         hourCycle: "h23",
     }).formatToParts(new Date());
     const part = (type) => parts.find((p) => p.type === type).value;
-    return {
-        day: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(part("weekday")),
-        hour: Number(part("hour")) + Number(part("minute")) / 60,
-    };
+    const date = `${part("year")}-${part("month")}-${part("day")}`;
+    return { date, day: dayOfDate(date), minutes: (Number(part("hour")) % 24) * 60 + Number(part("minute")) };
 }
 
-function formatHour(hour) {
-    if (hour === 12) return "noon";
-    return hour < 12 ? `${hour} a.m.` : `${hour - 12} p.m.`;
+function dayOfDate(date) {
+    return new Date(`${date}T12:00:00Z`).getUTCDay();
 }
 
-function libraryStatus() {
-    const { day, hour } = libraryTimeNow();
-    const today = LIBRARY_HOURS[day];
+function addDaysTo(date, n) {
+    const d = new Date(`${date}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+}
 
-    if (today && hour >= today[0] && hour < today[1]) {
-        return { open: true, text: `open now until ${formatHour(today[1])}` };
+const toMinutes = (time) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
+
+// "20:00" -> "8 p.m.", "12:00" -> "noon", "09:30" -> "9:30 a.m."
+function formatTime(time) {
+    const h = Number(time.slice(0, 2));
+    const m = time.slice(3);
+    if (h === 12 && m === "00") return "noon";
+    const hour = h % 12 || 12;
+    return `${hour}${m === "00" ? "" : `:${m}`} ${h < 12 ? "a.m." : "p.m."}`;
+}
+
+// "1 to 5 p.m." when both are in the afternoon, else "10 a.m. to 8 p.m."
+function formatSpan(hours) {
+    if (!hours) return "Closed";
+    const open = formatTime(hours.open);
+    const close = formatTime(hours.close);
+    const samePart = open.slice(-4) === close.slice(-4) && !open.includes("noon");
+    return `${samePart ? open.slice(0, -5) : open} to ${close}`;
+}
+
+// The hours on one date: a holiday or special day if there is one, else that weekday's.
+function hoursOnDate(info, date) {
+    const special = (info.special || []).find((x) => x.date === date);
+    if (special) return special.open ? { open: special.open, close: special.close, name: special.name } : { closed: true, name: special.name };
+    const week = info.hours[dayOfDate(date)];
+    return week ? { open: week.open, close: week.close } : { closed: true };
+}
+
+function libraryStatus(info) {
+    const now = libraryNow();
+    const today = hoursOnDate(info, now.date);
+    if (!today.closed && now.minutes >= toMinutes(today.open) && now.minutes < toMinutes(today.close)) {
+        return { open: true, text: `open now until ${formatTime(today.close)}` };
     }
-    if (today && hour < today[0]) {
-        return { open: false, text: `closed now. Opens today at ${formatHour(today[0])}` };
+    const closed = today.closed && today.name ? `closed today for ${today.name}` : "closed now";
+    if (!today.closed && now.minutes < toMinutes(today.open)) {
+        return { open: false, text: `${closed}. Opens today at ${formatTime(today.open)}` };
     }
-    // Find the next day the library opens
-    for (let i = 1; i <= 7; i++) {
-        const next = (day + i) % 7;
-        if (LIBRARY_HOURS[next]) {
-            const when = i === 1 ? "tomorrow" : DAY_NAMES[next];
-            return { open: false, text: `closed now. Opens ${when} at ${formatHour(LIBRARY_HOURS[next][0])}` };
+    for (let i = 1; i <= 14; i++) {
+        const date = addDaysTo(now.date, i);
+        const next = hoursOnDate(info, date);
+        if (!next.closed) {
+            const when = i === 1 ? "tomorrow" : DAY_NAMES[dayOfDate(date)];
+            return { open: false, text: `${closed}. Opens ${when} at ${formatTime(next.open)}` };
         }
     }
     return null;
 }
 
-const statusNotes = document.querySelectorAll("[data-open-status]");
-const hoursRows = document.querySelectorAll(".hours-row");
+// Days with the same hours share a row: "Tuesday to Thursday", "Friday and Saturday"
+function hourRows(hours) {
+    const rows = [];
+    WEEK_ORDER.forEach((day) => {
+        const span = formatSpan(hours[day]);
+        const last = rows[rows.length - 1];
+        if (last && last.span === span && WEEK_ORDER.indexOf(day) === WEEK_ORDER.indexOf(last.days[last.days.length - 1]) + 1) last.days.push(day);
+        else rows.push({ days: [day], span });
+    });
+    return rows.map((row) => {
+        const first = DAY_NAMES[row.days[0]];
+        const lastDay = DAY_NAMES[row.days[row.days.length - 1]];
+        const label = row.days.length === 1 ? first : row.days.length === 2 ? `${first} and ${lastDay}` : `${first} to ${lastDay}`;
+        return { ...row, label };
+    });
+}
 
-if (statusNotes.length || hoursRows.length) {
-    const status = libraryStatus();
+// Holidays and special days in the next two weeks: "Thursday, November 26: Closed for Thanksgiving"
+function specialLines(info) {
+    const today = libraryNow().date;
+    const until = addDaysTo(today, 14);
+    return (info.special || [])
+        .filter((x) => x.date >= today && x.date <= until)
+        .sort((a, b) => (a.date < b.date ? -1 : 1))
+        .map((x) => {
+            const when = new Date(`${x.date}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", timeZone: "UTC" });
+            if (!x.open) return `${when}: Closed${x.name ? ` for ${x.name}` : ""}`;
+            return `${when}: Open ${formatSpan(x)}${x.name ? ` (${x.name})` : ""}`;
+        });
+}
 
-    statusNotes.forEach((note) => {
+function showLibraryHours(info) {
+    if (!info || !Array.isArray(info.hours) || info.hours.length !== 7) return;
+    const status = libraryStatus(info);
+
+    document.querySelectorAll("[data-open-status]").forEach((note) => {
+        note.classList.remove("is-open", "is-closed");
         if (!status) return;
         // A note can start with words of its own, like "The library is"
         const start = note.dataset.openStatus;
@@ -196,18 +147,54 @@ if (statusNotes.length || hoursRows.length) {
         note.classList.add(status.open ? "is-open" : "is-closed");
     });
 
-    // Highlight today's row in the hours list (Contact page)
-    const today = String(libraryTimeNow().day);
-    hoursRows.forEach((row) => {
-        if (row.dataset.days.split(" ").includes(today)) {
-            row.classList.add("today");
-            const badge = document.createElement("span");
-            badge.className = "today-badge";
-            badge.textContent = "Today";
-            row.querySelector("dt").append(" ", badge);
-        }
-    });
+    // The hours list (Contact page): one row per group of days, today's highlighted
+    const list = document.querySelector("[data-hours-list]");
+    if (list) {
+        const today = libraryNow().day;
+        list.replaceChildren(...hourRows(info.hours).map((row) => {
+            const item = document.createElement("div");
+            item.className = "hours-row";
+            const dt = document.createElement("dt");
+            dt.textContent = row.label;
+            const dd = document.createElement("dd");
+            dd.textContent = row.span;
+            if (row.days.includes(today)) {
+                item.classList.add("today");
+                const badge = document.createElement("span");
+                badge.className = "today-badge";
+                badge.textContent = "Today";
+                dt.append(" ", badge);
+            }
+            item.append(dt, dd);
+            return item;
+        }));
+    }
+
+    // Holidays and special closures coming up
+    const special = document.querySelector("[data-hours-special]");
+    if (special) {
+        const lines = specialLines(info);
+        special.querySelector("ul").replaceChildren(...lines.map((text) => {
+            const li = document.createElement("li");
+            li.textContent = text;
+            return li;
+        }));
+        special.hidden = !lines.length;
+    }
 }
+
+let libraryInfo = { hours: LIBRARY_HOURS, special: [] };
+showLibraryHours(libraryInfo);
+
+// The Friends' Business info (info.js) arrives a moment later, if it's saved
+document.addEventListener("sw-info", (event) => {
+    const info = event.detail || {};
+    libraryInfo = { hours: Array.isArray(info.hours) && info.hours.length === 7 ? info.hours : LIBRARY_HOURS, special: info.special || [] };
+    showLibraryHours(libraryInfo);
+});
+
+// "Open now" turns over by itself while the page stays open
+setInterval(() => showLibraryHours(libraryInfo), 60000);
 
 // ===== Past events (Events page) =====
 // Each event card has data-ends="2026-11-14T16:00": the date and time
@@ -236,7 +223,66 @@ if (eventCards.length) {
         if (card.dataset.ends <= now) card.hidden = true;
     });
     const emptyNote = document.querySelector("[data-events-empty]");
-    if (emptyNote && [...eventCards].every((card) => card.hidden)) emptyNote.hidden = false;
+    if (emptyNote && [...eventCards].every((card) => card.hidden)) {
+        emptyNote.hidden = false;
+        // "Last time: ..." from the event that ended most recently
+        const last = [...eventCards].sort((a, b) => (a.dataset.ends < b.dataset.ends ? 1 : -1))[0];
+        const lastLine = emptyNote.querySelector("[data-last-event]");
+        const lastName = last.querySelector("h3");
+        const lastDate = last.querySelector("time");
+        if (lastLine && lastName && lastDate) {
+            lastLine.textContent = `Last time: ${lastName.textContent}, ${lastDate.textContent}.`;
+            lastLine.hidden = false;
+        }
+    }
+    addEventData([...eventCards].filter((card) => !card.hidden));
+}
+
+// Tells search engines about each upcoming Friends event, so a book sale
+// can show in Google's event results. Built from the event cards
+// themselves, so it can never disagree with what the page shows.
+function addEventData(cards) {
+    const events = cards
+        .map((card) => {
+            const start = card.querySelector("time[datetime]");
+            const name = card.querySelector("h3");
+            const place = card.querySelector(".event-place");
+            if (!start || !name || !place) return null;   // not a dated event (like "Members Get In Free")
+            const placeText = place.textContent.trim();
+            return {
+                "@type": "Event",
+                name: name.textContent.trim(),
+                startDate: withOffset(start.getAttribute("datetime")),
+                endDate: withOffset(card.dataset.ends),
+                eventStatus: "https://schema.org/EventScheduled",
+                eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+                description: (card.querySelector("h3 + p") || name).textContent.trim(),
+                location: {
+                    "@type": "Place",
+                    name: placeText.split(",")[0],
+                    address: { "@type": "PostalAddress", streetAddress: placeText.split(",").slice(1).join(",").trim(), addressLocality: "The Colony", addressRegion: "TX", addressCountry: "US" },
+                },
+                organizer: { "@type": "NGO", name: "Friends of The Colony Public Library", url: "https://fotcpl.org/" },
+            };
+        })
+        .filter(Boolean);
+    if (!events.length) return;
+    const data = document.createElement("script");
+    data.type = "application/ld+json";
+    data.textContent = JSON.stringify({ "@context": "https://schema.org", "@graph": events });
+    document.head.append(data);
+}
+
+// "2026-11-14T09:00" in The Colony's time, plus its offset from UTC
+// (-06:00 in winter, -05:00 in summer)
+function withOffset(local) {
+    const probe = new Date(`${local}:00Z`);
+    const name = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", timeZoneName: "shortOffset" })
+        .formatToParts(probe)
+        .find((p) => p.type === "timeZoneName").value;   // like "GMT-6"
+    const hours = Number(name.replace("GMT", "")) || 0;
+    const sign = hours < 0 ? "-" : "+";
+    return `${local}:00${sign}${String(Math.abs(hours)).padStart(2, "0")}:00`;
 }
 
 // ===== Membership tabs (Join page) =====
@@ -634,4 +680,63 @@ if (backToTop) {
             ticking = false;
         });
     }, { passive: true });
+}
+
+// ===== Contact form (Contact page) =====
+// Sends through SW Core, Stray Wolf's service, which emails the Friends and
+// keeps a copy in their Client Portal. The form only shows once it's switched
+// on (Testing or On) in Stray Wolf Admin; until then, and if the service can't
+// be reached, the page simply shows the email addresses above it.
+const contactBox = document.querySelector("[data-contact-form]");
+if (contactBox) {
+    const FORM_API = "https://site-notes.jsglisson.workers.dev/api/form?site=friends-of-the-colony-public-library";
+    const form = contactBox.querySelector("form");
+    const status = form.querySelector(".form-status");
+    const button = form.querySelector("button[type=submit]");
+    const openedAt = Date.now();
+
+    fetch(FORM_API)
+        .then((response) => (response.ok ? response.json() : null))
+        .then((answer) => {
+            if (answer && (answer.state === "on" || answer.state === "test")) contactBox.hidden = false;
+        })
+        .catch(() => {});
+
+    const say = (text, kind) => {
+        status.textContent = text;
+        status.className = `form-status${kind ? ` is-${kind}` : ""}`;
+    };
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const fields = [...form.querySelectorAll("[required]")];
+        fields.forEach((field) => field.setAttribute("aria-invalid", String(!field.checkValidity())));
+        const firstWrong = fields.find((field) => !field.checkValidity());
+        if (firstWrong) {
+            const name = form.querySelector(`label[for="${firstWrong.id}"]`).textContent.trim().toLowerCase();
+            say(firstWrong.type === "email" && firstWrong.value ? "Please check the email address." : `Please add ${name === "your name" ? "your name" : `your ${name}`}.`, "error");
+            firstWrong.focus();
+            return;
+        }
+        const value = (name) => form.elements[name].value.trim();
+        const answers = [["Name", value("name")], ["Email", value("email")], ["Topic", value("topic")], ["Message", value("message")]].filter(([, v]) => v);
+        button.disabled = true;
+        say("Sending...");
+        try {
+            const response = await fetch(FORM_API, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ title: "message", fields: answers, page: location.pathname, ms: Date.now() - openedAt, website: value("website") }),
+            });
+            const answer = await response.json().catch(() => ({}));
+            if (!response.ok || !answer.ok) throw new Error(answer.error || "");
+            form.reset();
+            fields.forEach((field) => field.removeAttribute("aria-invalid"));
+            say("Thank you! Your message is on its way to the Friends.", "sent");
+        } catch (error) {
+            say(`${error.message || "That didn't go through."} You can also email info@fotcpl.org.`, "error");
+        } finally {
+            button.disabled = false;
+        }
+    });
 }

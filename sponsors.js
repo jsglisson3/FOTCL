@@ -27,5 +27,5 @@
 const BUSINESS_FRIENDS = [
     { name: "Grandscape", logo: "images/partners/grandscape.png", website: "https://www.grandscape.com/" },
     { name: "Lakeside Community Theatre", logo: "images/partners/lakeside-community-theatre.jpg", website: "https://www.lctthecolony.com/" },
-    { name: "The Colony Chamber of Commerce", logo: "images/partners/the-colony-chamber.png", website: "https://www.thecolonychamber.org/" },
+    { name: "The Colony Chamber of Commerce", logo: "images/partners/the-colony-chamber.jpg", website: "https://www.thecolonychamber.org/" },
 ];

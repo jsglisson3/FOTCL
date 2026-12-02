@@ -12,8 +12,8 @@
     <meta name="robots" content="noindex, nofollow">
 
     <!-- The page's official address (search engines use this one) -->
-    <link rel="canonical" href="https://fotcpl.org/contact.html">
-    <meta property="og:url" content="https://fotcpl.org/contact.html">
+    <link rel="canonical" href="https://fotcpl.org/contact">
+    <meta property="og:url" content="https://fotcpl.org/contact">
 
     <!-- Browser tab icon, a backup for older browsers, and the icon for a phone's home screen -->
     <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
@@ -45,6 +45,9 @@
     <script>document.documentElement.classList.add("js");</script>
     <script src="analytics.js" defer></script>
     <script src="script.js" defer></script>
+    <!-- The library hours, holidays and special closures saved as the Friends' Business info in
+         Stray Wolf Admin. Comes after script.js, which listens for it. Same file on every client site. -->
+    <script src="info.js" defer data-site="friends-of-the-colony-public-library"></script>
     <script src="site-notes.js" data-site="friends-of-the-colony-public-library" data-api="https://site-notes.jsglisson.workers.dev" data-login-url="portal/" data-door=".swt-badge, .moon-door" data-door-logo=".brand, .footer-logo" defer data-caption-example="the book sale"></script>
 </head>
 <body id="top">
@@ -179,6 +182,45 @@
                         </div>
                     </div>
 
+                    <!-- The contact form. It stays hidden until the Friends' form is switched on
+                         (Testing or On) in Stray Wolf Admin; script.js asks SW Core and shows it.
+                         Messages go to the Friends by email and into their Client Portal. -->
+                    <div class="message-form" data-contact-form hidden>
+                        <h2 class="contact-subhead">Send Us a Message</h2>
+                        <form class="panel form-card" novalidate>
+                            <div class="form-row">
+                                <p class="field">
+                                    <label for="cf-name">Your name</label>
+                                    <input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="100">
+                                </p>
+                                <p class="field">
+                                    <label for="cf-email">Email</label>
+                                    <input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="200">
+                                </p>
+                            </div>
+                            <p class="field">
+                                <label for="cf-topic">What's it about? <span class="optional">(optional)</span></label>
+                                <select id="cf-topic" name="topic">
+                                    <option value="">Choose one</option>
+                                    <option>Membership</option>
+                                    <option>Volunteering</option>
+                                    <option>Book donation or memorial</option>
+                                    <option>Business Friend</option>
+                                    <option>Something else</option>
+                                </select>
+                            </p>
+                            <p class="field">
+                                <label for="cf-message">Message</label>
+                                <textarea id="cf-message" name="message" rows="5" required maxlength="4000"></textarea>
+                            </p>
+                            <!-- Left empty by people; robots fill it in -->
+                            <p class="field-trap" aria-hidden="true"><label for="cf-website">Website</label><input id="cf-website" name="website" type="text" tabindex="-1" autocomplete="off"></p>
+                            <p class="form-status" role="status" aria-live="polite"></p>
+                            <button class="button" type="submit">Send Message</button>
+                            <p class="form-note">Goes to the Friends by email. We use it only to reply. <a href="privacy.html">Privacy</a></p>
+                        </form>
+                    </div>
+
                     <h2 class="contact-subhead">What Can We Help With?</h2>
                     <ul class="help-links">
                     <li><a href="join.html"><span class="icon-badge"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span>Join or Renew a Membership</span></a></li>
@@ -213,12 +255,19 @@
                         <div class="hours">
                             <h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> Library Hours</h3>
                             <p class="open-status" data-open-status=""></p>
-                            <dl>
-                                <div class="hours-row" data-days="2 3 4"><dt>Tuesday to Thursday</dt><dd>10 a.m. to 8 p.m.</dd></div>
-                                <div class="hours-row" data-days="5 6"><dt>Friday and Saturday</dt><dd>10 a.m. to 5 p.m.</dd></div>
-                                <div class="hours-row" data-days="0"><dt>Sunday</dt><dd>1 to 5 p.m.</dd></div>
-                                <div class="hours-row" data-days="1"><dt>Monday</dt><dd>Closed</dd></div>
+                            <!-- script.js redraws this list from LIBRARY_HOURS (or the Friends'
+                                 Business info). What's typed here only shows with JavaScript off,
+                                 and the automatic checks make sure it matches LIBRARY_HOURS. -->
+                            <dl data-hours-list>
+                                <div class="hours-row"><dt>Tuesday to Thursday</dt><dd>10 a.m. to 8 p.m.</dd></div>
+                                <div class="hours-row"><dt>Friday and Saturday</dt><dd>10 a.m. to 5 p.m.</dd></div>
+                                <div class="hours-row"><dt>Sunday</dt><dd>1 to 5 p.m.</dd></div>
+                                <div class="hours-row"><dt>Monday</dt><dd>Closed</dd></div>
                             </dl>
+                            <div class="hours-special" data-hours-special hidden>
+                                <h4>Holidays coming up</h4>
+                                <ul></ul>
+                            </div>
                             <p class="hours-note">Hours can change for holidays and special closures. <a href="https://www.thecolonytx.gov/404/Library">Check current hours</a></p>
                         </div>
                     </div>
@@ -350,6 +399,7 @@
                 <h2>Support the Friends</h2>
                 <ul>
                     <li><a href="join.html">Join or Renew</a></li>
+                    <li><a href="https://donorbox.org/fotcpl?default_interval=o">Give Once</a></li>
                     <li><a href="https://www.krogercommunityrewards.com">Kroger Community Rewards</a> <span class="footer-note">(NE251)</span></li>
                     <li><a href="https://www.northtexasgivingday.org/fotcpl">North Texas Giving Day</a></li>
                 </ul>

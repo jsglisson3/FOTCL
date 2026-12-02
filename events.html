@@ -12,8 +12,8 @@
     <meta name="robots" content="noindex, nofollow">
 
     <!-- The page's official address (search engines use this one) -->
-    <link rel="canonical" href="https://fotcpl.org/events.html">
-    <meta property="og:url" content="https://fotcpl.org/events.html">
+    <link rel="canonical" href="https://fotcpl.org/events">
+    <meta property="og:url" content="https://fotcpl.org/events">
 
     <!-- Browser tab icon, a backup for older browsers, and the icon for a phone's home screen -->
     <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
@@ -45,6 +45,9 @@
     <script>document.documentElement.classList.add("js");</script>
     <script src="analytics.js" defer></script>
     <script src="script.js" defer></script>
+    <!-- The library hours, holidays and special closures saved as the Friends' Business info in
+         Stray Wolf Admin. Comes after script.js, which listens for it. Same file on every client site. -->
+    <script src="info.js" defer data-site="friends-of-the-colony-public-library"></script>
     <script src="site-notes.js" data-site="friends-of-the-colony-public-library" data-api="https://site-notes.jsglisson.workers.dev" data-login-url="portal/" data-door=".swt-badge, .moon-door" data-door-logo=".brand, .footer-logo" defer data-caption-example="the book sale"></script>
 </head>
 <body id="top">
@@ -159,10 +162,21 @@
                     </article>
                 </div>
 
-                <!-- Shown by script.js when every event above is over -->
-                <div class="panel event-empty" data-events-empty hidden>
-                    <h3>No Friends Events on the Calendar Right Now</h3>
-                    <p>Follow the Friends to hear about the next book sale or fundraiser, or see what's happening at the library below.</p>
+                <!-- Shown by script.js when every event above is over, so the page
+                     never looks empty between sales. script.js fills in the
+                     "Last time" line from the most recent event card above. -->
+                <div class="panel event-between" data-events-empty hidden>
+                    <picture><source type="image/webp" srcset="images/photos/books-on-display-400.webp 400w, images/photos/books-on-display-800.webp 800w" sizes="(max-width: 760px) calc(100vw - 48px), 340px"><img src="images/photos/books-on-display-800.jpg" srcset="images/photos/books-on-display-400.jpg 400w, images/photos/books-on-display-800.jpg 800w" sizes="(max-width: 760px) calc(100vw - 48px), 340px" width="1600" height="1067" alt="Children's books on display at The Colony Public Library" loading="lazy" decoding="async"></picture>
+                    <div class="event-between-text">
+                        <p class="kicker">Between book sales</p>
+                        <h3>The Next Friends Book Sale</h3>
+                        <p>Donated books at bargain prices, with a Preview Night first. Friends members get in free. The date goes up here as soon as it's set.</p>
+                        <p class="event-last" data-last-event hidden></p>
+                        <div class="button-row">
+                            <a class="button" href="join.html">Become a Friend</a>
+                            <a class="button button-secondary" href="https://www.facebook.com/FOTCPL/">Get Updates on Facebook</a>
+                        </div>
+                    </div>
                 </div>
 
                 <p class="follow">Hear about the next event:
@@ -301,6 +315,7 @@
                 <h2>Support the Friends</h2>
                 <ul>
                     <li><a href="join.html">Join or Renew</a></li>
+                    <li><a href="https://donorbox.org/fotcpl?default_interval=o">Give Once</a></li>
                     <li><a href="https://www.krogercommunityrewards.com">Kroger Community Rewards</a> <span class="footer-note">(NE251)</span></li>
                     <li><a href="https://www.northtexasgivingday.org/fotcpl">North Texas Giving Day</a></li>
                 </ul>
