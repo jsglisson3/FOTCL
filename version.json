@@ -1,6 +1,7 @@
 {
-  "version": "V6",
+  "version": "V7",
   "changes": [
+    { "version": "V7", "date": "2026-12-02", "note": "Client Portal: Photos and Business info are now pages of their own in the menu, right after Website info. On Photos, send photos with a few words on each, and say where one goes only if you want to. Business info holds your hours, holidays, contact info and social pages, ready to change right there. Nothing else changes on this website." },
     { "version": "V6", "date": "2026-12-02", "note": "Client Portal: where your form's emails go is one box per address, and holidays are added from a short list. Nothing else changes on this website." },
     { "version": "V5", "date": "2026-12-01", "note": "Client Portal: faster and smoother, with the latest updates." },
     { "version": "V4", "date": "2026-11-17", "note": "Client Portal: quicker to open (a shorter hold)." },
